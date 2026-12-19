@@ -1,0 +1,8 @@
+<% label, symbol, description = current_page_info %>
+<section class="card preview text-center">
+  <span class="tile"><%= icon(symbol) %></span>
+  <h1><%= label %></h1>
+  <span class="badge">Em desenvolvimento</span>
+  <p><%= description %></p>
+  <%= link_to "Voltar ao dashboard", root_path, class: "button secondary" %>
+</section>

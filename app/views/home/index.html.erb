@@ -1,7 +1,22 @@
-<main class="grid min-h-screen place-items-center bg-slate-950 px-6 text-white">
-  <section class="max-w-xl">
-    <p class="inline-block rounded-full bg-violet-400/15 px-4 py-2 text-sm font-medium text-violet-200">Projeto em desenvolvimento</p>
-    <h1 class="mt-6 text-5xl font-bold tracking-tight sm:text-7xl">Force<span class="text-violet-400">Career</span></h1>
-    <p class="mt-5 text-lg leading-relaxed text-slate-300">Um espaço para encontrar vagas e capacitações no ecossistema Salesforce e acompanhar suas candidaturas.</p>
-  </section>
-</main>
+<section class="hero">
+  <%= render "summit" %>
+  <div class="relative">
+    <h1>Sua carreira Salesforce <em>começa aqui.</em></h1>
+    <p>Com o Fabi Force, explore oportunidades, acompanhe candidaturas e desenvolva suas competências.</p>
+    <%= link_to opportunities_path, class: "button" do %>
+      Explorar oportunidades <%= icon(:arrow) %>
+    <% end %>
+  </div>
+</section>
+<section class="metrics grid" aria-label="Indicadores">
+  <%= render "metric", symbol: :case, label: "Oportunidades encontradas", hint: "Aguardando primeira busca" %>
+  <%= render "metric", symbol: :send, label: "Candidaturas realizadas", hint: "Nenhum envio registrado" %>
+  <%= render "metric", symbol: :cap, label: "Capacitações disponíveis", hint: "Aguardando novas fontes" %>
+  <%= render "metric", symbol: :target, label: "Compatibilidade profissional", hint: "Análise ainda não realizada" %>
+</section>
+<div class="sections grid">
+  <%= render "panel", title: "Oportunidades recentes", symbol: :case, illustration: :search, state: "Nenhuma oportunidade encontrada", hint: "As vagas Salesforce aparecerão aqui após a primeira busca.", path: opportunities_path %>
+  <%= render "panel", title: "Perfil profissional", symbol: :user, illustration: :user, state: "Perfil ainda não configurado", hint: "Seu perfil reunirá seus objetivos e competências.", path: profile_path %>
+  <%= render "panel", title: "Capacitações", symbol: :cap, illustration: :book, state: "Nenhuma capacitação disponível", hint: "Cursos, eventos e trilhas de aprendizagem aparecerão aqui.", path: learning_path %>
+  <%= render "panel", title: "Atividade recente", symbol: :activity, illustration: :clock, state: "Nenhuma atividade registrada", hint: "Suas próximas ações aparecerão aqui.", path: nil %>
+</div>

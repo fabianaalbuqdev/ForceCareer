@@ -1,10 +1,128 @@
-/*
- * This is a manifest file that'll be compiled into application.css.
- *
- * With Propshaft, assets are served efficiently without preprocessing steps. You can still include
- * application-wide styles in this file, but keep in mind that CSS precedence will follow the standard
- * cascading order, meaning styles declared later in the document or manifest will override earlier ones,
- * depending on specificity.
- *
- * Consider organizing styles into separate files for maintainability.
- */
+:root {
+  color-scheme: dark;
+  --bg:#0f1019; --rail:#171823; --surface:#1b1c29; --line:#303141;
+  --text:#f4f2ff; --muted:#b0b1c6; --accent:#b69bff; --primary:#7342da;
+  --blue:#79bbff; --success:#58dfc3; --warning:#ffba73; --error:#ff959e;
+  --wash:#30254b; --hero:#211b3c; --side:248px; --gap:20px; --pad:clamp(20px,3vw,52px);
+}
+:root[data-theme=light] {
+  color-scheme:light;
+  --bg:#f8f9fc; --rail:#fff; --surface:#fff; --line:#e2e3ef;
+  --text:#181825; --muted:#596178; --accent:#6831c9; --primary:#7032d4;
+  --blue:#175da9; --success:#087460; --warning:#964514; --error:#ac2338;
+  --wash:#eee7ff; --hero:#f1ecff;
+}
+body {background:var(--bg);color:var(--text);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+button,a {cursor:pointer;transition:background-color .16s,color .16s}
+:focus-visible {outline:3px solid var(--accent);outline-offset:3px}
+svg {flex:none}
+button:disabled {opacity:.55;cursor:not-allowed}
+.skip {position:fixed;top:-90px;left:12px;z-index:9;background:var(--surface);padding:12px}
+.skip:focus {top:12px}
+.workspace {margin-left:var(--side)}
+aside {position:fixed;inset:0 auto 0 0;width:var(--side);background:var(--rail);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow-y:auto;z-index:5}
+.brand,header {height:76px;flex:none;padding:0 26px}
+.brand {font-size:22px;font-weight:700;letter-spacing:-.9px}
+.brand b,nav [aria-current],em,.panel>div>svg {color:var(--accent)}
+nav {padding:4px 16px 28px}
+.eyebrow {text-transform:uppercase;letter-spacing:1.6px;font-size:11px;font-weight:650;color:var(--muted);margin:22px 14px 13px}
+nav a,.collapse-control {display:flex;align-items:center;gap:14px;padding:0 15px;height:46px;color:var(--muted);border-radius:10px;margin-bottom:5px;font-weight:500}
+nav a:hover,.quiet:hover,.collapse-control:hover,.secondary:hover {background:var(--wash);color:var(--text)}
+nav [aria-current] {background:var(--wash);font-weight:650;box-shadow:inset 3px 0 var(--accent)}
+nav a+.eyebrow {border-top:1px solid var(--line);padding-top:26px;margin-top:26px}
+.collapse-control {margin:auto 16px 20px;flex:none}
+header {padding-inline:var(--pad);border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--rail) 77%,transparent);backdrop-filter:blur(12px)}
+header strong {font-size:21px;letter-spacing:-.55px;font-weight:650}
+.identity {margin-left:17px;border-left:1px solid var(--line);padding-left:22px;font-size:14px;font-weight:550}
+.avatar,.tile,.illustration,.quiet {display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;color:var(--tone,var(--accent));background:color-mix(in srgb,currentColor 13%,transparent);flex:none}
+.avatar {border-radius:50%;border:1px solid color-mix(in srgb,var(--accent) 30%,transparent)}
+.quiet {background:transparent;color:var(--muted)}
+.mobile,.veil,header .quiet:last-of-type svg:last-child,[data-theme=light] header .quiet:last-of-type svg:first-child {display:none}
+[data-theme=light] header .quiet:last-of-type svg:last-child {display:block}
+main {max-width:1500px;margin:auto;padding:30px var(--pad) 48px}
+.hero,.card {border-radius:18px;border:1px solid var(--line);background:var(--surface)}
+.hero {position:relative;overflow:hidden;background:linear-gradient(110deg,var(--hero) 38%,var(--wash) 72%,#7045c94d);border-color:color-mix(in srgb,var(--accent) 29%,var(--line));padding:32px 3.2%}
+.summit {position:absolute;right:0;bottom:0;width:48%;height:100%;mask-image:linear-gradient(90deg,transparent,#000 26%)}
+h1 {font-size:clamp(28px,2.35vw,39px);line-height:1.18;letter-spacing:-.04em;font-weight:700}
+em {font-style:normal}
+.hero p,.preview p {font-size:16px;line-height:1.55;color:var(--muted);margin:13px 0 23px;max-width:min(54%,492px)}
+.button {display:inline-flex;gap:14px;align-items:center;padding:12px 19px;border-radius:10px;font-size:14px;font-weight:600;background:var(--primary);color:white;box-shadow:0 4px 16px #37117830}
+.button:hover {background:#5e29be}
+.button svg {width:18px}
+.secondary {color:var(--text);background:var(--surface);border:1px solid var(--line);box-shadow:none}
+main .grid {gap:var(--gap);margin-top:var(--gap)}
+.metrics {grid-template-columns:repeat(4,minmax(0,1fr))}
+.metric {padding:20px}
+.metric:nth-child(2) {--tone:var(--blue)}
+.metric:nth-child(3) {--tone:var(--success)}
+.metric:nth-child(4) {--tone:var(--warning)}
+.metric h2 {font-weight:550;line-height:1.35;font-size:14px}
+.metric strong {display:block;font-size:29px;margin:8px 0 3px;line-height:1.25}
+.card p {color:var(--muted);font-size:14px}
+.metric p {font-size:13px}
+.sections {grid-template-columns:1.4fr 1fr}
+.panel {padding:13px 22px 24px}
+.panel>div:first-child {min-height:44px}
+.panel h2 {font-size:17px;font-weight:620;letter-spacing:-.3px}
+.panel .quiet {margin-right:-9px}
+.empty {padding:20px 0 10px}
+.illustration {width:56px;height:56px;border-radius:50%;box-shadow:0 0 0 7px color-mix(in srgb,var(--accent) 5%,transparent)}
+.illustration svg {width:27px;height:27px}
+h3 {font-weight:600;margin:19px 0 5px;font-size:16px}
+.preview {padding:clamp(28px,7vw,100px) 20px}
+.preview h1 {margin:20px 0 10px;overflow-wrap:anywhere}
+.preview p {max-width:480px;margin:20px auto}
+.badge {border-radius:99px;color:var(--accent);background:var(--wash);padding:5px 12px;display:inline-block;font-size:13px}
+.alert {padding:16px;color:var(--blue);border:1px solid;border-radius:12px;margin-bottom:20px}
+.alert.error {color:var(--error)}
+.alert.success {color:var(--success)}
+@media(min-width:900px) {
+  .compact {--side:84px}
+  .compact aside span,.compact .eyebrow {display:none}
+  .compact .brand,.compact nav a,.compact .collapse-control {justify-content:center;padding:0}
+  .compact nav {padding-top:55px}
+}
+@media(max-width:1199px) {
+  :root {--side:222px;--gap:15px;--pad:22px}
+  .metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .metric {padding:16px}
+  .hero h1 {max-width:61%}
+  .hero em {display:block}
+  .summit {height:85%}
+  .sections {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:899px) {
+  .workspace {margin:0}
+  .mobile {display:inline-grid;margin-left:-9px;margin-right:8px}
+  aside {display:none;width:min(300px,88vw)}
+  .opened {overflow:hidden}
+  .opened aside {display:flex}
+  .opened .veil {display:block;position:fixed;inset:0;background:#08071799;z-index:4}
+  .brand {justify-content:space-between;padding:0 16px}
+  .brand button {margin:0}
+  .collapse-control {display:none}
+  header {height:66px}
+}
+@media(max-width:650px) {
+  :root {--pad:15px;--gap:12px}
+  main {padding-top:16px}
+  header strong {font-size:17px}
+  .identity span+span {display:none}
+  .identity {margin-left:4px;padding-left:10px}
+  .avatar {width:34px;height:34px}
+  .hero {padding:24px 20px 150px}
+  .hero h1,.hero p {max-width:none}
+  .hero p {font-size:14px;margin-bottom:17px}
+  .summit {height:145px;width:90%}
+  .sections {grid-template-columns:1fr}
+  .metric {padding:13px}
+  .metric>div {align-items:flex-start;flex-direction:column;gap:9px}
+  .metric h2 {font-size:13px;overflow-wrap:anywhere}
+  .metric p {font-size:12px}
+  .metric strong {margin:4px 0}
+  .panel {padding-inline:16px}
+  .panel h2 {font-size:16px}
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {transition:none!important;animation:none!important}
+}

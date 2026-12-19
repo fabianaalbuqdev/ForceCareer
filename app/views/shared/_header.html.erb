@@ -1,0 +1,10 @@
+<header class="flex items-center">
+  <button class="mobile quiet" data-shell-target="open" data-action="shell#open" aria-expanded="false" aria-controls="sidebar" aria-label="Abrir menu"><%= icon(:menu) %></button>
+  <strong class="truncate"><%= current_page_info.first %></strong>
+  <button class="quiet ml-auto" data-action="shell#theme" aria-label="Tema claro" data-shell-target="theme">
+    <%= icon(:sun) %><%= icon(:moon) %>
+  </button>
+  <div class="identity flex items-center gap-3">
+    <span class="avatar"><%= icon(:user) %></span><span>Perfil local</span>
+  </div>
+</header>

@@ -1,14 +1,40 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
   <head>
-    <title>ForceCareer</title>
+    <title><%= current_page_info.first %> · Fabi Force</title>
+    <meta name="application-name" content="Fabi Force">
+    <meta name="description" content="Fabi Force é uma ferramenta independente para desenvolver sua carreira no ecossistema Salesforce.">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
+    <%= favicon_link_tag "/icon.svg?v=ff", type: "image/svg+xml" %>
+    <%= javascript_tag nonce: true do %>
+      try {
+        const key = "fabi_force_theme"
+        const theme = localStorage.getItem(key) ?? localStorage.getItem("fc-theme")
+        if (theme === "light") document.documentElement.dataset.theme = "light"
+        if (["light", "dark"].includes(theme) && localStorage.getItem("fc-theme") !== null) {
+          localStorage.setItem(key, theme)
+          localStorage.removeItem("fc-theme")
+        }
+      } catch {}
+    <% end %>
     <%= stylesheet_link_tag "tailwind", "application", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
-  <body>
-    <%= yield %>
+  <body data-controller="shell" data-action="keydown.esc@window->shell#close turbo:before-cache@document->shell#close resize@window->shell#resize">
+    <a class="skip" data-shell-target="skip" href="#content">Ir para o conteúdo</a>
+    <%= render "shared/sidebar" %>
+    <div data-shell-target="workspace" class="workspace">
+      <%= render "shared/header" %>
+      <main id="content" tabindex="-1">
+        <div aria-live="polite">
+          <% flash.each do |type, message| %>
+            <p class="alert <%= type == "alert" ? "error" : "success" %>"><%= message %></p>
+          <% end %>
+        </div>
+        <%= yield %>
+      </main>
+    </div>
   </body>
 </html>

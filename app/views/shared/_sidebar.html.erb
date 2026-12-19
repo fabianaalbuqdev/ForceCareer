@@ -1,0 +1,23 @@
+<div class="veil" data-action="click->shell#close"></div>
+<aside id="sidebar" data-shell-target="sidebar" aria-label="Menu lateral">
+  <div class="brand flex items-center">
+    <%= link_to root_path, class: "flex items-center gap-2", aria: { label: "Fabi Force" } do %>
+      <img src="/icon.svg" width="36" height="36" alt="">
+      <span>Fabi <b>Force</b></span>
+    <% end %>
+    <button class="mobile quiet" data-shell-target="dismiss" data-action="shell#close" aria-label="Fechar menu"><%= icon(:close) %></button>
+  </div>
+  <nav aria-label="Navegação principal">
+    <% navigation.each do |path, (label, symbol)| %>
+      <% if path == root_path || path == settings_path %>
+        <p class="eyebrow"><%= path == root_path ? "Principal" : "Preferências" %></p>
+      <% end %>
+      <%= link_to path, title: label, aria: { label: label, current: ("page" if current_page?(path)) } do %>
+        <%= icon(symbol) %><span><%= label %></span>
+      <% end %>
+    <% end %>
+  </nav>
+  <button class="collapse-control" data-shell-target="collapse" data-action="shell#collapse" aria-controls="sidebar" aria-expanded="true" aria-label="Recolher menu">
+    <%= icon(:panel) %><span>Recolher menu</span>
+  </button>
+</aside>

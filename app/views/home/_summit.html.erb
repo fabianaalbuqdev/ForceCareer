@@ -1,0 +1,39 @@
+<svg class="summit" aria-hidden="true" viewBox="0 0 560 240" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="ridge" x2=".4" y2="1">
+      <stop stop-color="#cebbff"/><stop offset=".42" stop-color="#8054eb"/><stop offset="1" stop-color="#382375"/>
+    </linearGradient>
+    <linearGradient id="shade" x2=".6" y2="1">
+      <stop stop-color="#734bea"/><stop offset="1" stop-color="#130f34"/>
+    </linearGradient>
+    <radialGradient id="aura"><stop stop-color="#9867ff" stop-opacity=".8"/><stop offset="1" stop-color="#7546ff" stop-opacity="0"/></radialGradient>
+    <pattern id="stars" width="91" height="73" patternUnits="userSpaceOnUse">
+      <circle cx="24" cy="15" r="1.2" fill="#f3eaff"/><circle cx="70" cy="55" r=".8" fill="white"/>
+    </pattern>
+  </defs>
+  <ellipse cx="352" cy="121" rx="220" ry="160" fill="url(#aura)"/>
+  <path fill="url(#stars)" opacity=".57" d="M45 0h515v210H45z"/>
+  <g fill="none" stroke="#d9caff" opacity=".19">
+    <circle cx="350" cy="135" r="116"/><circle cx="350" cy="135" r="98"/><circle cx="350" cy="135" r="80"/>
+  </g>
+  <path fill="#6641bd" opacity=".45" d="M0 220 144 126 170 146 224 99 404 187 509 93 560 132V240H0Z"/>
+  <path fill="url(#shade)" d="M45 240 194 139 243 166 350 61 391 105 421 119 503 207 560 181V240Z"/>
+  <path fill="url(#ridge)" d="M350 61 318 142 290 156 263 216 134 240 236 163 252 156Z"/>
+  <path fill="#c7aaff" d="M350 61 302 130 287 132 252 156Z"/>
+  <path fill="#9465fc" d="M350 61 374 110 385 117 405 158 421 119 391 105Z"/>
+  <path fill="#40217e" d="M350 61 358 139 323 226 401 207 374 110Z"/>
+  <path fill="url(#ridge)" d="M20 240 128 195 191 144 168 198 200 192 152 240Z"/>
+  <path fill="url(#shade)" d="M191 144 240 202 270 216 221 240H109l72-62Z"/>
+  <path fill="url(#ridge)" d="M325 240 438 172 472 165 560 119V240Z"/>
+  <path fill="url(#shade)" d="M372 240 458 197 488 193 560 119V240Z"/>
+  <path fill="#191636" opacity=".8" d="M0 240 110 214 208 232 310 201 358 219 428 205 460 214 560 175V240Z"/>
+  <path d="M350 62V19" stroke="white" stroke-width="2"/>
+  <path d="M351 19c15-9 25 10 43 1l-3 21c-19 8-25-10-40-2Z" fill="#eee5ff"/>
+  <path d="M26 240Q67 209 158 197T258 155Q248 141 298 126T350 61" fill="none" stroke="#f5ecff" stroke-width="2" stroke-dasharray="4 5"/>
+  <% [[158,197],[258,155],[298,126],[350,61]].each do |x,y| %>
+    <g transform="translate(<%= x %> <%= y %>)">
+      <circle r="13" fill="#cdbaff" opacity=".3"/>
+      <circle r="6" fill="#9266ff" stroke="white" stroke-width="3"/>
+    </g>
+  <% end %>
+</svg>
