@@ -1,0 +1,39 @@
+<section class="profile-area catalog card profile-body">
+  <h1><%= @item.persisted? ? "Editar registro manual" : "Cadastrar por link" %></h1>
+  <p>Use a página pública original, sem dados pessoais ou tokens. O servidor não acessa os links cadastrados. Descreva o vínculo com Salesforce no título ou nos requisitos.</p>
+  <%= form_with model: @item do |f| %>
+    <div class="profile-fields">
+      <label>Título obrigatório<%= f.text_field :title, required: true, maxlength: 350 %></label>
+      <label>Empresa ou instituição<%= f.text_field :organization %></label>
+      <label>Link original HTTPS obrigatório<%= url_field_tag "opportunity[url]", @links["url"], required: true %></label>
+      <label>Link de inscrição HTTPS<%= url_field_tag "opportunity[apply_url]", @links["apply_url"] %></label>
+      <label>Categoria<%= f.select :category, Opportunity::CATEGORIES.invert %></label>
+      <label>Custo<%= f.select :cost, Opportunity::COSTS.invert %></label>
+      <label>Localização · cidade e estado<%= f.text_field :location %></label>
+      <label>País<%= f.text_field :country %></label>
+      <label>Modalidade<%= f.select :work_mode, Opportunity::MODES, include_blank: "Não informada" %></label>
+      <label>Contratação<%= f.select :contract, Profile::CHOICES["Contratação"], include_blank: "Não informada" %></label>
+      <label>Idioma<%= f.select :language, Profile::CHOICES["Idiomas"], include_blank: "Não informado" %></label>
+      <label>Remuneração e moeda conforme a fonte<%= f.text_field :compensation %></label>
+      <label>Publicação<%= f.date_field :published_on %></label>
+      <label>Prazo<%= f.date_field :deadline %></label>
+    </div>
+    <fieldset><legend>Níveis explicitamente anunciados</legend><div class="choices">
+      <% Profile::LEVELS.each do |level| %>
+        <label><%= check_box_tag "opportunity[levels][]", level, @item.levels.include?(level), id: nil %><%= level %></label>
+      <% end %>
+    </div></fieldset>
+    <div class="profile-fields">
+      <% { description: "Descrição", requirements: "Requisitos", benefits: "Benefícios", notes: "Observações locais" }.each do |field, title| %>
+        <label><%= title %><%= f.text_area field, rows: 4, maxlength: 12000 %></label>
+      <% end %>
+      <label><%= f.check_box :permanent %> Conteúdo permanente</label>
+      <label><%= f.check_box :closed %> Encerramento confirmado manualmente</label>
+    </div>
+    <div class="actions">
+      <% if @item.persisted? %><label><%= check_box_tag :confirm, "1", false, required: true %> Confirmo as alterações</label><% end %>
+      <%= f.submit "Salvar oportunidade", class: "button" %>
+      <%= link_to "Cancelar", opportunities_path, class: "external" %>
+    </div>
+  <% end %>
+</section>

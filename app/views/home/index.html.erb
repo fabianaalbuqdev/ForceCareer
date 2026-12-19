@@ -9,16 +9,19 @@
   </div>
 </section>
 <section class="metrics grid" aria-label="Indicadores">
-  <%= render "metric", symbol: :case, label: "Oportunidades encontradas", hint: "Aguardando primeira busca" %>
+  <% measured = @last_run || @catalog.exists? %>
+  <%= render "metric", symbol: :case, label: "Oportunidades encontradas", value: (measured ? @catalog.count : nil),
+    hint: measured ? "Novas: #{@catalog.where(viewed_at: nil).count} · Favoritas: #{@catalog.where(saved: true).count}" : "Aguardando primeira busca" %>
   <%= render "metric", symbol: :send, label: "Candidaturas realizadas", hint: "Nenhum envio registrado" %>
-  <%= render "metric", symbol: :cap, label: "Capacitações disponíveis", hint: "Aguardando novas fontes" %>
+  <%= render "metric", symbol: :cap, label: "Capacitações cadastradas", value: (measured ? @catalog.learning.count : nil),
+    hint: "Fontes de vagas ativas: #{@active_sources}" %>
   <%= render "metric", symbol: :target, label: "Compatibilidade profissional", hint: "Análise ainda não realizada" %>
 </section>
 <div class="sections grid">
-  <%= render "panel", title: "Oportunidades recentes", symbol: :case, illustration: :search, state: "Nenhuma oportunidade encontrada", hint: "As vagas Salesforce aparecerão aqui após a primeira busca.", path: opportunities_path %>
+  <%= render "panel", title: "Oportunidades recentes", symbol: :case, illustration: :search, state: "Nenhuma oportunidade encontrada", hint: "Busque vagas ou cadastre um link.", path: opportunities_path, items: @recent %>
   <%= render "panel", title: "Perfil profissional", symbol: :user, illustration: :user,
     state: @profile.display_name.presence || @profile.full_name.presence || (@profile.persisted? ? "Perfil local" : "Perfil ainda não configurado"),
     hint: @profile.persisted? ? @profile.overview : "Seu perfil reunirá seus objetivos e competências.", path: profile_path %>
-  <%= render "panel", title: "Capacitações", symbol: :cap, illustration: :book, state: "Nenhuma capacitação disponível", hint: "Cursos, eventos e trilhas de aprendizagem aparecerão aqui.", path: learning_path %>
-  <%= render "panel", title: "Atividade recente", symbol: :activity, illustration: :clock, state: "Nenhuma atividade registrada", hint: "Suas próximas ações aparecerão aqui.", path: nil %>
+  <%= render "panel", title: "Capacitações", symbol: :cap, illustration: :book, state: "Nenhuma capacitação cadastrada", hint: "Adicione cursos, eventos ou trilhas por link.", path: learning_path, items: @learning %>
+  <%= render "panel", title: "Atividade recente", symbol: :activity, illustration: :clock, state: @last_run ? "Última busca · #{@last_run.label}" : "Nenhuma pesquisa realizada", hint: @last_run ? l(@last_run.created_at) : "As buscas aparecerão aqui.", path: opportunities_path(history: 1) %>
 </div>

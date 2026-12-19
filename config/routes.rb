@@ -11,9 +11,15 @@ Rails.application.routes.draw do
       end
     end
   end
-  get "oportunidades", to: "home#preview", as: :opportunities
+  resources :opportunities, path: "oportunidades", path_names: { new: "nova", edit: "editar" } do
+    collection do
+      post :search
+      patch :toggle_source
+    end
+    patch :organize, on: :member
+  end
   get "candidaturas", to: "home#preview", as: :applications
-  get "capacitacoes", to: "home#preview", as: :learning
+  get "capacitacoes", to: "opportunities#index", as: :learning
   get "compatibilidade", to: "home#preview", as: :compatibility
   get "automatizacoes", to: "home#preview", as: :automations
   get "configuracoes", to: "home#preview", as: :settings

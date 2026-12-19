@@ -1,0 +1,48 @@
+<article class="profile-area catalog card profile-body">
+  <%= link_to "Voltar ao catálogo", Opportunity::EDUCATION.key?(@item.category) ? learning_path : opportunities_path, class: "external" %>
+  <div class="actions">
+    <span class="badge"><%= Opportunity::CATEGORIES[@item.category] %></span>
+    <span><%= Opportunity::STATES[@item.availability] %></span>
+  </div>
+  <h1><%= @item.title %></h1>
+  <p><%= @item.manual ? "Dados adicionados manualmente" : "Dados da fonte · categoria, níveis e especialidades identificados por regras" %></p>
+  <p>Relação identificada · <%= @item.evidence %></p>
+  <div class="actions">
+    <%= button_to @item.saved ? "Remover dos favoritos" : "Favoritar", organize_opportunity_path(@item), method: :patch, params: { operation: "favorite" }, class: "button" %>
+    <% if @item.viewed_at %>
+      <span>Visualizada em <%= l @item.viewed_at %></span>
+    <% else %>
+      <%= button_to "Marcar como visualizada", organize_opportunity_path(@item), method: :patch, params: { operation: "view" }, class: "button secondary" %>
+    <% end %>
+    <%= button_to @item.archived_at ? "Restaurar" : "Arquivar", organize_opportunity_path(@item), method: :patch,
+      params: { operation: "archive", confirm: "1" }, form: { data: { turbo_confirm: "Confirmar alteração no arquivo?" } }, class: "button secondary" %>
+  </div>
+  <h2>Fontes originais</h2>
+  <% @item.opportunity_sources.includes(:source).each do |origin| %>
+    <p><%= external_link("Abrir original · #{origin.source.name}", origin.url) %>
+      <% if origin.apply_url.present? %> · <%= external_link("Abrir página de inscrição", origin.apply_url) %><% end %>
+      <small>Primeiro registro · <%= l origin.created_at %> · Última identificação · <%= l origin.last_seen_at %></small>
+    </p>
+  <% end %>
+  <dl class="profile-fields">
+    <% { "Organização" => @item.organization, "Localização" => @item.location, "País" => @item.country,
+      "Modalidade" => @item.work_mode, "Nível anunciado" => @item.levels.join(", "), "Contratação" => @item.contract,
+      "Idioma" => @item.language, "Especialidades" => @item.specialties.map(&:name).join(", "), "Termos identificados" => @item.technologies.join(", "),
+      "Remuneração" => @item.compensation, "Custo" => Opportunity::COSTS[@item.cost],
+      "Publicação" => (@item.published_on && l(@item.published_on)), "Prazo" => (@item.deadline && l(@item.deadline)),
+      "Última verificação automática" => (@item.verified_at ? l(@item.verified_at) : "Não verificada"),
+      "Duração" => (@item.permanent ? "Conteúdo permanente" : nil) }.each do |name, value| %>
+      <div><dt><%= name %></dt><dd><%= value.presence || "Não informado" %></dd></div>
+    <% end %>
+  </dl>
+  <% if Opportunity::EDUCATION.key?(@item.category) %><p>Confira na origem a elegibilidade para bolsas e vouchers e o preço da prova, que pode ser separado do material.</p><% end %>
+  <% { "Descrição" => @item.description, "Requisitos" => @item.requirements, "Benefícios" => @item.benefits, "Observações" => @item.notes }.each do |name, value| %>
+    <% if value.present? %><h3><%= name %></h3><p class="whitespace-pre-wrap"><%= value %></p><% end %>
+  <% end %>
+  <% if @item.manual %>
+    <%= link_to "Editar registro", edit_opportunity_path(@item), class: "button secondary" %>
+    <details><summary>Excluir registro manual</summary>
+      <%= render "profiles/delete", url: opportunity_path(@item), label: "Excluir permanentemente" %>
+    </details>
+  <% end %>
+</article>

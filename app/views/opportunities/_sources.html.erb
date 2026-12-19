@@ -1,0 +1,16 @@
+<details <%= "open" if params[:sources] || @boards.none?(&:enabled) %>>
+  <summary>Gerenciar fontes</summary>
+  <p>Ativar um quadro permite consultas sob demanda. Intervalo mínimo de um minuto por quadro. Sem busca agendada.</p>
+  <% @boards.each do |source| %>
+    <div class="actions justify-between">
+      <div>
+        <%= external_link(source.name, source.board_url) %> · <%= source.enabled ? "Ativa" : "Desativada" %>
+        <small>Última tentativa · <%= source.attempted_at ? l(source.attempted_at) : "Nunca" %> · Último sucesso · <%= source.succeeded_at ? l(source.succeeded_at) : "Nunca" %></small>
+        <% if source.error %><small><%= source.error %></small><% end %>
+      </div>
+      <%= button_to source.enabled ? "Desativar" : "Ativar", toggle_source_opportunities_path, method: :patch,
+        params: { key: source.key, enabled: source.enabled ? 0 : 1, filters: @filters }, class: "button secondary" %>
+    </div>
+  <% end %>
+  <% if @boards.empty? %><p>Fontes não configuradas. Execute ruby bin/rails db:seed.</p><% end %>
+</details>

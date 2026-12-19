@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_200402) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_210000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -86,6 +86,69 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_200402) do
     t.check_constraint "ended_on >= started_on"
   end
 
+  create_table "opportunities", force: :cascade do |t|
+    t.string "title", null: false
+    t.string "category", null: false
+    t.string "evidence", null: false
+    t.string "organization"
+    t.string "location"
+    t.string "country"
+    t.string "work_mode"
+    t.string "contract"
+    t.string "language"
+    t.string "compensation"
+    t.text "description"
+    t.text "requirements"
+    t.text "benefits"
+    t.text "notes"
+    t.json "levels", default: [], null: false
+    t.json "technologies", default: [], null: false
+    t.string "cost", default: "unknown", null: false
+    t.date "published_on"
+    t.date "deadline"
+    t.datetime "verified_at"
+    t.datetime "archived_at"
+    t.datetime "viewed_at"
+    t.boolean "manual", default: false, null: false
+    t.boolean "saved", default: false, null: false
+    t.boolean "permanent", default: false, null: false
+    t.boolean "closed", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["category", "deadline"], name: "index_opportunities_on_category_and_deadline"
+    t.index ["published_on"], name: "index_opportunities_on_published_on"
+    t.index ["saved", "created_at"], name: "index_opportunities_on_saved_and_created_at"
+    t.index ["verified_at"], name: "index_opportunities_on_verified_at"
+    t.check_constraint "deadline IS NULL OR published_on IS NULL OR deadline >= published_on"
+  end
+
+  create_table "opportunity_sources", force: :cascade do |t|
+    t.integer "opportunity_id", null: false
+    t.integer "source_id", null: false
+    t.string "external_id"
+    t.text "url", null: false
+    t.text "canonical", null: false
+    t.text "apply_url"
+    t.text "apply_key"
+    t.datetime "last_seen_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["apply_key"], name: "index_opportunity_sources_on_apply_key"
+    t.index ["canonical"], name: "index_opportunity_sources_on_canonical"
+    t.index ["opportunity_id"], name: "index_opportunity_sources_on_opportunity_id"
+    t.index ["source_id", "canonical"], name: "index_opportunity_sources_on_source_id_and_canonical", unique: true
+    t.index ["source_id", "external_id"], name: "index_opportunity_sources_on_source_id_and_external_id", unique: true
+    t.index ["source_id"], name: "index_opportunity_sources_on_source_id"
+  end
+
+  create_table "opportunity_specialties", force: :cascade do |t|
+    t.integer "opportunity_id", null: false
+    t.integer "specialty_id", null: false
+    t.index ["opportunity_id", "specialty_id"], name: "idx_on_opportunity_id_specialty_id_b21e8a5c91", unique: true
+    t.index ["opportunity_id"], name: "index_opportunity_specialties_on_opportunity_id"
+    t.index ["specialty_id"], name: "index_opportunity_specialties_on_specialty_id"
+  end
+
   create_table "profile_skills", force: :cascade do |t|
     t.integer "profile_id", null: false
     t.integer "skill_id", null: false
@@ -153,12 +216,50 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_200402) do
     t.check_constraint "version > 0 AND state IN ('failed','needs_review','reviewed')"
   end
 
+  create_table "search_runs", force: :cascade do |t|
+    t.string "state", null: false
+    t.datetime "finished_at"
+    t.json "filters", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_search_runs_on_created_at"
+    t.index ["state"], name: "index_search_runs_on_state", unique: true, where: "state = 'running'"
+  end
+
   create_table "skills", force: :cascade do |t|
     t.string "name", null: false
     t.string "key", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["key"], name: "index_skills_on_key", unique: true
+  end
+
+  create_table "source_search_runs", force: :cascade do |t|
+    t.integer "source_id", null: false
+    t.integer "search_run_id", null: false
+    t.integer "received", default: 0, null: false
+    t.integer "relevant", default: 0, null: false
+    t.integer "added", default: 0, null: false
+    t.integer "updated_count", default: 0, null: false
+    t.integer "duplicates", default: 0, null: false
+    t.string "error"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["search_run_id", "source_id"], name: "index_source_search_runs_on_search_run_id_and_source_id", unique: true
+    t.index ["search_run_id"], name: "index_source_search_runs_on_search_run_id"
+    t.index ["source_id"], name: "index_source_search_runs_on_source_id"
+  end
+
+  create_table "sources", force: :cascade do |t|
+    t.string "key", null: false
+    t.boolean "enabled", default: false, null: false
+    t.datetime "attempted_at"
+    t.datetime "succeeded_at"
+    t.datetime "retry_at"
+    t.string "error"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_sources_on_key", unique: true
   end
 
   create_table "specialties", force: :cascade do |t|
@@ -173,9 +274,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_200402) do
   add_foreign_key "certifications", "profiles"
   add_foreign_key "educations", "profiles"
   add_foreign_key "experiences", "profiles"
+  add_foreign_key "opportunity_sources", "opportunities"
+  add_foreign_key "opportunity_sources", "sources"
+  add_foreign_key "opportunity_specialties", "opportunities"
+  add_foreign_key "opportunity_specialties", "specialties"
   add_foreign_key "profile_skills", "profiles"
   add_foreign_key "profile_skills", "skills"
   add_foreign_key "profile_specialties", "profiles"
   add_foreign_key "profile_specialties", "specialties"
   add_foreign_key "resumes", "profiles"
+  add_foreign_key "source_search_runs", "search_runs"
+  add_foreign_key "source_search_runs", "sources"
 end

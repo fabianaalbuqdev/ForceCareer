@@ -13,6 +13,7 @@ module ApplicationHelper
   end
 
   def current_page_info
+    return navigation.fetch(opportunities_path) if controller.is_a?(OpportunitiesController) && request.path != learning_path
     return navigation.fetch(profile_path) if controller.is_a?(ProfileAreaController)
     navigation.fetch(request.path.chomp("/").presence || root_path)
   end

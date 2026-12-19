@@ -5,9 +5,15 @@
       <%= link_to icon(:arrow), path, class: "quiet ml-auto", aria: { label: "Abrir #{title.downcase}" } %>
     <% end %>
   </div>
+  <% if local_assigns[:items].present? %>
+    <% items.each do |item| %>
+      <p class="mt-4"><%= link_to item.title, opportunity_path(item), class: "underline break-words" %> · <%= Opportunity::STATES[item.availability] %></p>
+    <% end %>
+  <% else %>
   <div class="empty text-center">
     <span class="illustration"><%= icon(illustration) %></span>
     <h3><%= state %></h3>
     <p><%= hint %></p>
   </div>
+  <% end %>
 </section>

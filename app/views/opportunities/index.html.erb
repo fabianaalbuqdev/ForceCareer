@@ -1,0 +1,66 @@
+<div class="profile-area catalog">
+  <div class="profile-heading flex items-center justify-between gap-3">
+    <h1><%= @learning ? "Capacitações" : "Oportunidades" %></h1>
+    <%= link_to "Cadastrar por link", new_opportunity_path(learning: (@learning ? 1 : nil)), class: "button" %>
+  </div>
+  <section class="card profile-body mt-5">
+    <%= render "filters" %>
+    <% unless @learning %>
+      <%= render "sources" %>
+      <%= render "history" %>
+    <% end %>
+    <details>
+      <summary>Consulta manual · links externos</summary>
+      <p>Pesquise a especialidade Salesforce no portal, confira a vigência e copie o link original para cadastro. Estes portais não são consultados automaticamente.</p>
+      <% OpportunitiesHelper::MANUAL.each do |name, (url, label)| %>
+        <p><%= external_link(name, url) %> · <%= label %></p>
+      <% end %>
+    </details>
+  </section>
+  <div class="actions justify-between">
+    <h2><%= @total %> <%= @total == 1 ? "resultado" : "resultados" %> no catálogo local</h2>
+    <%= link_to @learning ? "Todas as oportunidades" : "Ver capacitações", @learning ? opportunities_path : learning_path, class: "external" %>
+  </div>
+  <% if @items.empty? %>
+    <section class="card profile-body text-center">
+      <span class="tile"><%= icon(@learning ? :cap : :search) %></span>
+      <% if @learning %>
+        <h3>Nenhuma capacitação neste recorte</h3>
+        <p>Consulte as fontes manuais ou cadastre um curso, evento ou programa Salesforce.</p>
+      <% elsif @history.empty? && !Opportunity.exists? %>
+        <h3>Primeira busca</h3><p>Ative uma fonte em Gerenciar fontes ou cadastre uma oportunidade por link.</p>
+      <% elsif @history.first&.state == "failed" %>
+        <h3>Não foi possível atualizar as fontes</h3><p>Confira o histórico e tente novamente quando a consulta estiver liberada.</p>
+      <% else %>
+        <h3>Nenhum resultado para estes filtros</h3><p>Limpe os filtros para consultar o catálogo completo.</p>
+      <% end %>
+    </section>
+  <% end %>
+  <% @items.each do |item| %>
+    <article class="card profile-body mb-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="badge"><%= Opportunity::CATEGORIES[item.category] %></span>
+        <% if item.saved %><span class="badge">Favorita</span><% end %>
+        <% unless item.viewed_at %><span class="badge">Nova</span><% end %>
+        <small><%= Opportunity::STATES[item.availability] %></small>
+      </div>
+      <h2 class="mt-3"><%= link_to item.title, opportunity_path(item), class: "result-title" %></h2>
+      <p><%= [item.organization, item.location, item.country, item.work_mode, item.levels.join(", ")].compact_blank.join(" · ") %></p>
+      <p><%= item.specialties.map(&:name).join(" · ") %></p>
+      <div class="flex flex-wrap justify-between items-center gap-3">
+        <small><%= item.sources.map(&:name).join(", ") %> · <%= l item.created_at.to_date %>
+          <% if Opportunity::EDUCATION.key?(item.category) %> · <%= Opportunity::COSTS[item.cost] %><% end %>
+          <% if item.deadline %> · Até <%= l item.deadline %><% end %>
+        </small>
+        <%= link_to "Ver detalhes", opportunity_path(item), class: "button secondary" %>
+      </div>
+    </article>
+  <% end %>
+  <% if @pages > 1 %>
+    <div class="actions">
+      <%= link_to "Anterior", "#{@path}?#{@pagination.merge(page: @page - 1).to_query}", class: "button secondary" if @page > 1 %>
+      <span>Página <%= @page %> de <%= @pages %></span>
+      <%= link_to "Próxima", "#{@path}?#{@pagination.merge(page: @page + 1).to_query}", class: "button secondary" if @page < @pages %>
+    </div>
+  <% end %>
+</div>

@@ -27,7 +27,7 @@ class HomeTest < ActionDispatch::IntegrationTest
       assert_select "nav a", count: paths.size
       assert_select "nav a[aria-current=page][href=?]", path
       assert_select "main h1", count: 1
-      next if [root_path, profile_path].include?(path)
+      next if [root_path, profile_path, opportunities_path, learning_path].include?(path)
 
       assert_select ".badge", "Em desenvolvimento"
       assert_select "main a[href=?]", root_path

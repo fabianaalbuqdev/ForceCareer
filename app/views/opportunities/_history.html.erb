@@ -1,0 +1,13 @@
+<details <%= "open" if params[:history] %>>
+  <summary>Histórico de pesquisas · últimas 20</summary>
+  <% if @history.empty? %><p>Nenhuma consulta realizada.</p><% end %>
+  <% @history.each do |run| %>
+    <article class="version">
+      <strong><%= run.label %></strong> · <%= l run.created_at %> — <%= run.finished_at ? l(run.finished_at) : "Em execução" %>
+      <% run.source_search_runs.each do |result| %>
+        <p><%= result.source.name %> · <%= result.error || "Sucesso" %> · Recebidas: <%= result.received %> · Salesforce: <%= result.relevant %> · Novas: <%= result.added %> · Atualizadas: <%= result.updated_count %> · Repetidas: <%= result.duplicates %></p>
+      <% end %>
+      <small>Filtros estruturados: <%= search_summary(run) %></small>
+    </article>
+  <% end %>
+</details>
