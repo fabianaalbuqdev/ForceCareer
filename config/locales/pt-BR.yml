@@ -1,0 +1,23 @@
+pt-BR:
+  date:
+    formats:
+      default: "%d/%m/%Y"
+    order: [day, month, year]
+  time:
+    formats:
+      default: "%d/%m/%Y %H:%M"
+  number:
+    format:
+      separator: ","
+      delimiter: "."
+    currency:
+      format:
+        unit: "R$"
+        format: "%u %n"
+        separator: ","
+        delimiter: "."
+        precision: 2
+  errors:
+    messages:
+      blank: "não pode ficar em branco"
+      invalid: "não é válido"

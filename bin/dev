@@ -1,0 +1,5 @@
+#!/usr/bin/env ruby
+require "rbconfig"
+
+system(RbConfig.ruby, "bin/rails", "tailwindcss:build", exception: true)
+exec RbConfig.ruby, "bin/rails", "server", "-b", "127.0.0.1", *ARGV
