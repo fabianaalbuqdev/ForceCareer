@@ -1,6 +1,16 @@
 Rails.application.routes.draw do
   root "home#index"
-  get "perfil", to: "home#preview", as: :profile
+  resource :profile, path: "perfil", only: %i[show update destroy] do
+    resources :entries, only: %i[create update destroy]
+    resources :resumes, only: %i[create destroy] do
+      member do
+        post :download
+        patch :review
+        patch :activate
+        post :retry_read
+      end
+    end
+  end
   get "oportunidades", to: "home#preview", as: :opportunities
   get "candidaturas", to: "home#preview", as: :applications
   get "capacitacoes", to: "home#preview", as: :learning

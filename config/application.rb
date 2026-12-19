@@ -26,6 +26,9 @@ module FabiForce
     config.i18n.fallbacks = [:en]
     config.time_zone = "Brasilia"
     config.active_storage.draw_routes = false
+    config.filter_parameters += %i[profile preferences seniorities specialties entry resume review document filename suggestions extracted_text reviewed_text]
+    config.active_record.verbose_query_logs = false
+    config.active_storage.logger = ActiveSupport::Logger.new(File::NULL)
 
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.

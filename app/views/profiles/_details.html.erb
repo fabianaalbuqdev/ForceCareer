@@ -1,0 +1,16 @@
+<p>Os campos são opcionais. As alterações salvas aqui são identificadas como manuais.</p>
+<%= form_with model: @profile, url: profile_path, method: :patch do |f| %>
+  <div class="profile-fields">
+    <% Profile::FIELDS.each do |key, label| %>
+      <label><%= label %>
+        <% if %w[summary goal].include?(key) %>
+          <%= f.text_area key, rows: 4, maxlength: 6000 %>
+        <% else %>
+          <%= f.text_field key, maxlength: 500, type: (key == "email" ? "email" : "text") %>
+        <% end %>
+        <% if @profile[key].present? %><small>Confirmado · <%= @profile.sources[key] == "manual" ? "Manual" : @profile.sources[key] %></small><% end %>
+      </label>
+    <% end %>
+  </div>
+  <%= f.submit "Salvar dados", class: "button" %>
+<% end %>

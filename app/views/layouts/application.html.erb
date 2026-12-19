@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
   <head>
+    <meta name="turbo-cache-control" content="no-cache">
     <title><%= current_page_info.first %> · Fabi Force</title>
     <meta name="application-name" content="Fabi Force">
     <meta name="description" content="Fabi Force é uma ferramenta independente para desenvolver sua carreira no ecossistema Salesforce.">
@@ -19,7 +20,7 @@
         }
       } catch {}
     <% end %>
-    <%= stylesheet_link_tag "tailwind", "application", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "tailwind", "application", "profile", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
   <body data-controller="shell" data-action="keydown.esc@window->shell#close turbo:before-cache@document->shell#close resize@window->shell#resize">

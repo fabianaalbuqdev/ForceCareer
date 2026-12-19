@@ -1,0 +1,4 @@
+<%= form_with url: url, method: :delete, data: { turbo_confirm: "Confirma a exclusão permanente? Esta ação não pode ser desfeita." }, class: "actions" do |f| %>
+  <label><%= check_box_tag "confirm", "1", false, required: true, id: nil %> Confirmo a exclusão</label>
+  <%= f.submit label, class: "button secondary danger" %>
+<% end %>

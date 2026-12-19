@@ -1,0 +1,45 @@
+<p>O processamento é local. Cada envio cria uma versão e mantém a anterior. Revise antes de ativar.</p>
+<%= form_with url: profile_resumes_path, multipart: true, data: { controller: "upload", action: "turbo:submit-start->upload#start turbo:submit-end->upload#finish" } do |f| %>
+  <label class="drop" data-action="dragover->upload#over drop->upload#drop">
+    <%= icon(:case) %>
+    <strong>Arraste o currículo ou selecione o arquivo</strong>
+    PDF ou DOCX · até <%= Resumes::TextExtractor::LIMIT / 1_000_000 %> MB
+    <%= file_field_tag :document, accept: ".pdf,.docx", required: true, data: { upload_target: "input", action: "upload#describe" } %>
+    <span role="status" data-upload-target="status"></span>
+  </label>
+  <%= f.submit "Enviar nova versão", class: "button" %>
+<% end %>
+<% resumes = @profile.resumes.newest.with_attached_document %>
+<% if resumes.empty? %><p>Nenhum currículo enviado.</p><% end %>
+<% resumes.each do |resume| %>
+  <article class="version">
+    <h3>Versão <%= resume.version %> · <%= resume.document.filename %></h3>
+    <p><%= number_to_human_size(resume.document.byte_size) %> · <%= l resume.created_at %></p>
+    <div class="actions">
+      <span class="badge"><%= Resume::STATES.fetch(resume.state) %></span>
+      <% if resume.is_default? %><strong>Versão ativa</strong><% end %>
+      <%= button_to "Baixar arquivo", download_profile_resume_path(resume), form: { data: { turbo: false } }, class: "button secondary" %>
+      <% if resume.state == "reviewed" && !resume.is_default? %>
+        <%= button_to "Tornar ativa", activate_profile_resume_path(resume), method: :patch, class: "button" %>
+      <% end %>
+    </div>
+    <% if resume.state == "failed" %>
+      <p>Não encontramos texto legível. PDFs digitalizados podem exigir transcrição manual. Não há OCR.</p>
+      <%= button_to "Tentar ler novamente", retry_read_profile_resume_path(resume), class: "button secondary" %>
+    <% end %>
+    <% if resume.extracted_text.present? %>
+      <details><summary>Texto extraído do documento</summary><pre><%= resume.extracted_text %></pre></details>
+    <% end %>
+    <% if resume.state == "reviewed" %>
+      <details><summary>Texto revisado</summary><pre><%= resume.reviewed_text.presence || "Sem transcrição" %></pre></details>
+    <% else %>
+      <details <%= "open" if @resume == resume && flash[:alert] %>><summary>Revisar dados e sugestões</summary>
+        <%= render "profiles/review", resume: resume %>
+      </details>
+    <% end %>
+    <details><summary>Excluir esta versão</summary>
+      <p>O arquivo, os textos e as sugestões serão apagados. Dados já confirmados permanecerão no perfil.</p>
+      <%= render "profiles/delete", url: profile_resume_path(resume), label: "Excluir versão" %>
+    </details>
+  </article>
+<% end %>

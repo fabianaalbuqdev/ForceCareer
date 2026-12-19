@@ -1,0 +1,32 @@
+<p>Marque somente o que deseja confirmar. Um campo marcado substitui o valor atual. Sugestões desmarcadas serão descartadas. A primeira versão revisada torna-se ativa.</p>
+<% resume.suggestions.fetch("excerpts", {}).each do |section, excerpt| %>
+  <h3><%= section %> · trecho para conferência</h3>
+  <pre><%= excerpt %></pre>
+<% end %>
+<% pending = @resume == resume && flash[:alert] ? params[:review] : nil %>
+<%= form_with url: review_profile_resume_path(resume), method: :patch, data: { turbo_confirm: "Aplicar os itens marcados e encerrar a revisão desta versão?" } do |f| %>
+  <%= hidden_field_tag "review[revision]", @profile.updated_at.iso8601(6), id: nil %>
+  <div class="profile-fields">
+    <% Profile::FIELDS.each do |key, label| %>
+      <% suggestion = resume.suggestions[key] %>
+      <div>
+        <label><%= check_box_tag "review[selected][]", key, Array(pending&.dig(:selected)).include?(key), id: nil %> Confirmar <%= label.downcase %></label>
+        <small>Atual: <%= @profile[key].presence || "Sem registro" %></small>
+        <label><%= suggestion.present? ? "Extraído" : "Adicionar manualmente" %>
+          <%= text_area_tag "review[fields][#{key}]", pending&.dig(:fields, key) || suggestion, rows: 2, id: nil, aria: { label: label } %>
+        </label>
+      </div>
+    <% end %>
+    <% Array(resume.suggestions["skills"]).each_with_index do |name, index| %>
+      <div>
+        <label><%= check_box_tag "review[accepted][]", index, Array(pending&.dig(:accepted)).include?(index.to_s), id: nil %> Confirmar competência sugerida</label>
+        <%= text_field_tag "review[skills][#{index}]", pending&.dig(:skills, index.to_s) || name, maxlength: 100, id: nil, aria: { label: "Competência sugerida #{name}" } %>
+      </div>
+    <% end %>
+  </div>
+  <label>Texto revisado ou transcrição manual
+    <%= text_area_tag "review[notes]", pending&.dig(:notes) || resume.extracted_text, rows: 7, id: nil, maxlength: 150000 %>
+  </label>
+  <p>Confira cargos, empresas, datas, formação e conquistas no texto. Registre esses dados nas respectivas seções. A transcrição não altera suas preferências.</p>
+  <%= f.submit "Concluir revisão", class: "button" %>
+<% end %>

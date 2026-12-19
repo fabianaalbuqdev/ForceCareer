@@ -1,0 +1,14 @@
+<div class="profile-area">
+  <div class="profile-heading flex items-center justify-between gap-3">
+    <h1>Meu perfil</h1><span class="badge">Somente neste computador</span>
+  </div>
+  <div class="profile-tabs" role="navigation" aria-label="Seções do perfil">
+    <% ProfilesHelper::TABS.each do |key, title| %>
+      <%= link_to title, profile_path(tab: key), aria: { current: ("page" if key == @tab) } %>
+    <% end %>
+  </div>
+  <section class="card profile-body">
+    <h2><%= ProfilesHelper::TABS.fetch(@tab) %></h2>
+    <%= render "profiles/#{ProfilesHelper::ENTRIES.key?(@tab) ? 'entries' : @tab}" %>
+  </section>
+</div>

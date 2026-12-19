@@ -1,0 +1,17 @@
+<% if @tab == "certifications" %><p>Conquistas autodeclaradas. Não há verificação externa de credenciais.</p><% end %>
+<% records = @profile.public_send(@tab).order(id: :desc) %>
+<% records = records.includes(:skill) if @tab == "profile_skills" %>
+<% if records.empty? %><p>Nenhum registro nesta seção.</p><% end %>
+<%= render "profiles/entry_form", record: (@entry&.new_record? ? @entry : nil) %>
+<% records.each do |record| %>
+  <% skill = record.is_a?(ProfileSkill) %>
+  <details <%= "open" if @entry == record %>>
+    <summary><%= skill ? record.skill.name : record[ProfilesHelper::ENTRIES.fetch(@tab).keys.first] %>
+      <% if skill %>
+        · <%= [("Confirmada" if record.confirmed), ("Objetivo de estudo" if record.desired), record.origin].compact.join(" · ") %>
+      <% end %>
+    </summary>
+    <%= render "profiles/entry_form", record: (@entry == record ? @entry : record) %>
+    <%= render "profiles/delete", url: profile_entry_path(record, tab: @tab), label: "Excluir registro" %>
+  </details>
+<% end %>

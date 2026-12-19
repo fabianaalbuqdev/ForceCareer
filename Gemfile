@@ -10,3 +10,7 @@ gem "turbo-rails"
 gem "stimulus-rails"
 gem "tailwindcss-rails"
 gem "tzinfo-data", platforms: %i[windows jruby]
+gem "pdf-reader", "~> 2.16", require: false
+gem "rubyzip", "~> 3.7.1", require: false
+gem "nokogiri", require: false
+gem "fiddle", platforms: :windows, require: false

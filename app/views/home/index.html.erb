@@ -16,7 +16,9 @@
 </section>
 <div class="sections grid">
   <%= render "panel", title: "Oportunidades recentes", symbol: :case, illustration: :search, state: "Nenhuma oportunidade encontrada", hint: "As vagas Salesforce aparecerão aqui após a primeira busca.", path: opportunities_path %>
-  <%= render "panel", title: "Perfil profissional", symbol: :user, illustration: :user, state: "Perfil ainda não configurado", hint: "Seu perfil reunirá seus objetivos e competências.", path: profile_path %>
+  <%= render "panel", title: "Perfil profissional", symbol: :user, illustration: :user,
+    state: @profile.display_name.presence || @profile.full_name.presence || (@profile.persisted? ? "Perfil local" : "Perfil ainda não configurado"),
+    hint: @profile.persisted? ? @profile.overview : "Seu perfil reunirá seus objetivos e competências.", path: profile_path %>
   <%= render "panel", title: "Capacitações", symbol: :cap, illustration: :book, state: "Nenhuma capacitação disponível", hint: "Cursos, eventos e trilhas de aprendizagem aparecerão aqui.", path: learning_path %>
   <%= render "panel", title: "Atividade recente", symbol: :activity, illustration: :clock, state: "Nenhuma atividade registrada", hint: "Suas próximas ações aparecerão aqui.", path: nil %>
 </div>

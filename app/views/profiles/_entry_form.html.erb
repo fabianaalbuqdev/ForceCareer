@@ -1,0 +1,30 @@
+<% editing = record&.persisted? %>
+<%= form_with scope: :entry, url: editing ? profile_entry_path(record) : profile_entries_path, method: editing ? :patch : :post do |f| %>
+  <%= hidden_field_tag :tab, @tab, id: nil %>
+  <div class="profile-fields">
+    <% ProfilesHelper::ENTRIES.fetch(@tab).each do |key, title| %>
+      <% value = if @tab == "profile_skills" && key == :name
+        @entry == record && params[:entry] ? params[:entry][:name] : record&.skill&.name
+      else
+        record&.public_send(key)
+      end %>
+      <label>
+        <% if [:confirmed, :desired, :current].include?(key) %>
+          <%= f.check_box key, checked: !!value, id: nil %> <%= title %>
+        <% else %>
+          <%= title %>
+          <% if key.to_s.end_with?("_on") %>
+            <%= f.date_field key, value: value, id: nil %>
+          <% elsif key == :description %>
+            <%= f.text_area key, value: value, rows: 3, id: nil %>
+          <% elsif [:kind, :status].include?(key) %>
+            <%= f.select key, key == :kind ? Certification::TYPES : ["Em andamento", "Concluída", "Trancada", "Interrompida"], { selected: value, include_blank: "Selecione" }, id: nil %>
+          <% else %>
+            <%= f.text_field key, value: value, maxlength: 500, id: nil, required: [:name, :company, :position, :institution, :course].include?(key) %>
+          <% end %>
+        <% end %>
+      </label>
+    <% end %>
+  </div>
+  <%= f.submit editing ? "Salvar alterações" : "Adicionar registro", class: "button" %>
+<% end %>
