@@ -18,13 +18,18 @@ module OpportunitiesHelper
   end
 
   def search_summary(run)
-    labels = { "levels" => "Níveis", "category" => "Tipo", "area" => "Área", "work_mode" => "Modalidade",
+    filter_summary(run.filters)
+  end
+
+  def filter_summary(filters)
+    labels = { "country" => "País", "location" => "Localização", "organization" => "Empresa ou instituição",
+      "levels" => "Níveis", "category" => "Tipo", "area" => "Área", "work_mode" => "Modalidade",
       "contract" => "Contratação", "language" => "Idioma", "source" => "Fonte", "state" => "Disponibilidade",
       "cost" => "Custo", "published" => "Publicação desde", "found" => "Identificação desde", "deadline" => "Prazo até",
       "saved" => "Favoritas", "fresh" => "Novas", "sort" => "Ordem" }
     values = { "category" => Opportunity::CATEGORIES, "state" => Opportunity::STATES,
       "cost" => Opportunity::COSTS, "source" => Source::NAMES, "sort" => Opportunities::Query::SORTS }
-    run.filters.map do |key, value|
+    filters.map do |key, value|
       translated = Array(value).map { |v| values.dig(key, v) || { "?" => "Não informado", "1" => "Sim" }.fetch(v, v) }
       "#{labels[key]}: #{translated.join(', ')}"
     end.join(" · ").presence || "Nenhum"

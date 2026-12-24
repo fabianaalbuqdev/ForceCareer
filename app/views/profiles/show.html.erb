@@ -1,11 +1,18 @@
 <div class="profile-area">
   <div class="profile-heading flex items-center justify-between gap-3">
-    <h1>Meu perfil</h1><span class="badge">Somente neste computador</span>
+    <h1>Meu currículo</h1><span class="badge">Somente neste computador</span>
   </div>
-  <div class="profile-tabs" role="navigation" aria-label="Seções do perfil">
-    <% ProfilesHelper::TABS.each do |key, title| %>
-      <%= link_to title, profile_path(tab: key), aria: { current: ("page" if key == @tab) } %>
-    <% end %>
+  <div class="profile-tabs" role="navigation" aria-label="Seções do currículo">
+    <%= link_to "Resumo", profile_path, aria: { current: ("page" if @tab == "overview") } %>
+    <%= link_to "Versões e revisão", profile_path(tab: "resumes"), aria: { current: ("page" if @tab == "resumes") } %>
+    <details class="profile-menu">
+      <summary>Editar informações</summary>
+      <div class="profile-tabs">
+        <% ProfilesHelper::TABS.except("overview", "resumes", "preferences").each do |key, title| %>
+          <%= link_to title, profile_path(tab: key), aria: { current: ("page" if key == @tab) } %>
+        <% end %>
+      </div>
+    </details>
   </div>
   <section class="card profile-body">
     <h2><%= ProfilesHelper::TABS.fetch(@tab) %></h2>

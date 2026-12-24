@@ -1,6 +1,7 @@
 <p>Estas escolhas guiam seus objetivos. Não representam uma classificação ou experiência comprovada.</p>
 <%= form_with url: profile_path, method: :patch do |f| %>
   <%= hidden_field_tag :tab, @tab %>
+  <%= hidden_field_tag :settings, 1 if action_name == "settings" %>
   <fieldset><legend>Níveis de oportunidades desejados · escolha manual</legend>
     <div class="choices">
       <% Profile::LEVELS.each do |level| %>

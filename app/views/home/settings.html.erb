@@ -1,0 +1,35 @@
+<div class="profile-area catalog">
+  <h1>Configurações</h1>
+  <div class="card profile-body settings-list mt-5">
+    <details <%= "open" if params[:section] == "preferences" %>>
+      <summary>Preferências profissionais</summary>
+      <%= render "profiles/preferences" %>
+    </details>
+    <%= render "opportunities/sources" %>
+    <details <%= "open" if params[:section] == "manual" %>>
+      <summary>Outras fontes de pesquisa</summary>
+      <p>Consulta manual. Pesquise Salesforce no portal e confira o prazo antes de cadastrar o link.</p>
+      <% OpportunitiesHelper::MANUAL.each do |name, (url, label)| %>
+        <p><%= external_link(name, url) %> · <%= label %></p>
+      <% end %>
+      <%= link_to "Cadastrar por link", new_opportunity_path, class: "button secondary" %>
+    </details>
+    <%= render "opportunities/history" %>
+    <details>
+      <summary>Aparência</summary>
+      <p>O tema é salvo neste navegador.</p>
+      <button class="button secondary" data-action="shell#theme" data-shell-target="theme" aria-label="Tema claro">Alternar tema claro e escuro</button>
+    </details>
+    <details>
+      <summary>Privacidade e dados locais</summary>
+      <p>Os documentos ficam no computador. As fontes recebem consultas públicas sem seu currículo. Quem tiver acesso ao computador poderá consultar os dados.</p>
+      <%= link_to "Gerenciar documentos", profile_path(tab: "resumes"), class: "external" %> ·
+      <%= link_to "Gerenciar perfil e exclusão", profile_path, class: "external" %>
+    </details>
+    <details <%= "open" if params[:section] == "automation" %>>
+      <summary>Automatizações</summary>
+      <p>As buscas só começam quando você solicita. Agendamentos ainda não estão disponíveis.</p>
+    </details>
+  </div>
+  <div class="actions"><%= link_to "Voltar ao início", root_path, class: "external" %></div>
+</div>

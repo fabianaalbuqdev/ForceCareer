@@ -6,12 +6,14 @@
     <%= button_tag "Filtrar catálogo", name: "intent", value: "filter", class: "button secondary" %>
   </div>
   <div class="actions">
-    <%= link_to "Usar minhas preferências", @path + "?profile=1", class: "external" %>
-    <%= link_to "Limpar filtros", @path, class: "external" %>
+    <% if @filters.except("q", "sort").present? %>
+      <small><%= filter_summary(@filters.except("q", "sort")).truncate(145) %></small>
+    <% end %>
+    <%= link_to "Limpar filtros", opportunities_path, class: "external" %>
   </div>
-  <% if params[:profile] %><p>Preferências carregadas. Edite antes de buscar. Interesse internacional amplia a busca para todas as localidades.</p><% end %>
-  <details <%= "open" if @filters.except("sort", "q").present? %>>
-    <summary>Filtros e preferências</summary>
+  <details>
+    <summary>Filtros avançados</summary>
+    <p><%= link_to "Usar minhas preferências", @path + "?profile=1", class: "external" %></p>
     <div class="profile-fields">
       <% { "organization" => "Empresa ou instituição", "location" => "Localização", "country" => "País" }.each do |key, label| %>
         <label><%= label %><%= text_field_tag "filters[#{key}]", @filters[key], maxlength: 120 %></label>
@@ -42,20 +44,4 @@
     <% end %>
     <%= button_tag "Aplicar filtros", name: "intent", value: "filter", class: "button secondary" %>
   </details>
-  <% if @learning %>
-    <p>Catálogo educacional manual. Confira custos da prova e regras de bolsas e vouchers na origem.</p>
-  <% else %>
-    <h3>Consultar quadros da Lever</h3>
-    <p>Até 100 anúncios por empresa. Os filtros são aplicados localmente após a coleta. Remoto não implica contratação em qualquer país.</p>
-    <div class="actions choices">
-      <% @boards.select(&:enabled).each do |source| %>
-        <label><%= check_box_tag "boards[]", source.key, true, id: nil %><%= source.name %></label>
-      <% end %>
-      <% if @boards.any?(&:enabled) %>
-        <%= button_tag "Buscar agora", name: "intent", value: "collect", class: "button", data: { turbo_submits_with: "Consultando fontes…" } %>
-      <% else %>
-        <small>Nenhum quadro ativo. Abra Gerenciar fontes para habilitar a busca.</small>
-      <% end %>
-    </div>
-  <% end %>
 <% end %>

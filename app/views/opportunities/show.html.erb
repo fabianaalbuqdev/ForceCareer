@@ -1,5 +1,5 @@
 <article class="profile-area catalog card profile-body">
-  <%= link_to "Voltar ao catálogo", Opportunity::EDUCATION.key?(@item.category) ? learning_path : opportunities_path, class: "external" %>
+  <%= link_to "Voltar aos resultados", opportunities_path, class: "external" %>
   <div class="actions">
     <span class="badge"><%= Opportunity::CATEGORIES[@item.category] %></span>
     <span><%= Opportunity::STATES[@item.availability] %></span>

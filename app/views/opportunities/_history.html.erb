@@ -1,4 +1,4 @@
-<details <%= "open" if params[:history] %>>
+<details <%= "open" if params[:section] == "history" %>>
   <summary>Histórico de pesquisas · últimas 20</summary>
   <% if @history.empty? %><p>Nenhuma consulta realizada.</p><% end %>
   <% @history.each do |run| %>

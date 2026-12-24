@@ -20,7 +20,8 @@ class Profile < ApplicationRecord
     "Modalidade" => %w[Remoto Híbrido Presencial],
     "Contratação" => %w[Estágio CLT PJ Temporário Freelancer Outros],
     "Idiomas" => %w[Português Inglês Espanhol Outros],
-    "Objetivos" => ["Vagas profissionais", "Estágios", "Trainees", "Bootcamps", "Cursos gratuitos", "Projetos práticos", "Eventos", "Certificações", "Vouchers"],
+    "Objetivos" => ["Vagas profissionais", "Estágios", "Trainees", "Bootcamps", "Cursos gratuitos", "Projetos práticos", "Eventos", "Certificações", "Vouchers",
+      "Bancos de talentos", "Cursos", "Trilhas", "Mentorias", "Workshops", "Treinamentos"],
     "Mobilidade" => ["Aceito mudança", "Tenho interesse em oportunidades internacionais"]
   }.freeze
   LOCATION = ["Cidade", "Estado", "País", "Disponibilidade profissional", "Pretensão salarial"].freeze

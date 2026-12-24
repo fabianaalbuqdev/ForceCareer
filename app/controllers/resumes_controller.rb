@@ -2,7 +2,7 @@ class ResumesController < ProfileAreaController
   before_action :require_confirmation, only: :destroy
   before_action :set_resume
   rescue_from Resumes::TextExtractor::Invalid do |error|
-    redirect_to profile_path(tab: "resumes"), alert: error.message, status: :see_other
+    redirect_to params[:home] == "1" ? root_path : profile_path(tab: "resumes"), alert: error.message, status: :see_other
   end
   rescue_from ActiveStorage::FileNotFoundError, ActiveStorage::IntegrityError do
     redirect_to profile_path(tab: "resumes"), alert: "Arquivo local indisponível. Envie outra versão."
@@ -10,6 +10,10 @@ class ResumesController < ProfileAreaController
 
   def create
     @resume = Resume.receive!(@profile, params[:document])
+    if params[:home] == "1"
+      message = @resume.state == "failed" ? "Arquivo salvo sem texto legível. Você pode preencher manualmente." : "Currículo salvo. Revise as sugestões quando quiser."
+      return redirect_to root_path(resume: @resume.id), notice: message, status: :see_other
+    end
     saved("Versão #{@resume.version} armazenada. Confira o resultado da leitura.")
   end
 

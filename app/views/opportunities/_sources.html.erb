@@ -1,5 +1,5 @@
-<details <%= "open" if params[:sources] || @boards.none?(&:enabled) %>>
-  <summary>Gerenciar fontes</summary>
+<details <%= "open" if params[:section] == "sources" %>>
+  <summary>Fontes de oportunidades</summary>
   <p>Ativar um quadro permite consultas sob demanda. Intervalo mínimo de um minuto por quadro. Sem busca agendada.</p>
   <% @boards.each do |source| %>
     <div class="actions justify-between">
@@ -9,8 +9,22 @@
         <% if source.error %><small><%= source.error %></small><% end %>
       </div>
       <%= button_to source.enabled ? "Desativar" : "Ativar", toggle_source_opportunities_path, method: :patch,
-        params: { key: source.key, enabled: source.enabled ? 0 : 1, filters: @filters }, class: "button secondary" %>
+        params: { key: source.key, enabled: source.enabled ? 0 : 1 }, class: "button secondary" %>
     </div>
   <% end %>
   <% if @boards.empty? %><p>Fontes não configuradas. Execute ruby bin/rails db:seed.</p><% end %>
+  <% if @boards.any?(&:enabled) %>
+    <details>
+      <summary>Consultar fontes específicas</summary>
+      <%= form_with url: search_opportunities_path do %>
+        <%= hidden_field_tag :intent, "collect" %>
+        <div class="choices actions">
+          <% @boards.select(&:enabled).each do |source| %>
+            <label><%= check_box_tag "boards[]", source.key, true, id: nil %><%= source.name %></label>
+          <% end %>
+        </div>
+        <%= submit_tag "Consultar selecionadas", class: "button secondary", data: { turbo_submits_with: "Buscando…" } %>
+      <% end %>
+    </details>
+  <% end %>
 </details>

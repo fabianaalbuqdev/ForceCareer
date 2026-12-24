@@ -1,21 +1,22 @@
 module ApplicationHelper
   def navigation
     @navigation ||= {
-      root_path => [ "Dashboard", :grid ],
-      profile_path => [ "Meu perfil", :user, "Organize seus objetivos, competências e níveis de senioridade de interesse." ],
-      opportunities_path => [ "Oportunidades", :case, "Encontre vagas e programas de formação no ecossistema Salesforce." ],
-      applications_path => [ "Candidaturas", :send, "Acompanhe o andamento e o histórico de cada candidatura." ],
-      learning_path => [ "Capacitações", :cap, "Explore cursos gratuitos, bootcamps, projetos práticos, eventos, trilhas de aprendizagem, certificações e vouchers." ],
-      compatibility_path => [ "Compatibilidade", :target, "Compare as evidências do seu currículo com os requisitos de cada oportunidade." ],
-      automations_path => [ "Automatizações", :bolt, "Organize rotinas de atualização autorizadas e acompanhe suas execuções." ],
-      settings_path => [ "Configurações", :settings, "Gerencie preferências de uso, privacidade e armazenamento local." ]
+      root_path => ["Início", :grid],
+      profile_path => ["Meu currículo", :user],
+      opportunities_path => ["Resultados", :case],
+      applications_path => ["Minhas candidaturas", :send, "Aqui você poderá acompanhar suas candidaturas. Por enquanto, salve oportunidades nos favoritos em Resultados."],
+      settings_path => ["Configurações", :settings]
     }
   end
 
+  def current_section
+    return profile_path if controller.is_a?(ProfileAreaController)
+    return opportunities_path if controller.is_a?(OpportunitiesController)
+    request.path.chomp("/").presence || root_path
+  end
+
   def current_page_info
-    return navigation.fetch(opportunities_path) if controller.is_a?(OpportunitiesController) && request.path != learning_path
-    return navigation.fetch(profile_path) if controller.is_a?(ProfileAreaController)
-    navigation.fetch(request.path.chomp("/").presence || root_path)
+    navigation.fetch(current_section)
   end
 
   ICONS = {

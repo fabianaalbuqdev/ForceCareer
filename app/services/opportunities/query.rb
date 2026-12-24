@@ -4,7 +4,39 @@ module Opportunities
       "deadline" => "Prazo de inscrição", "title" => "Título A–Z" }.freeze
     MULTI = %w[levels area work_mode contract language category].freeze
     SINGLE = %w[q organization location country source state cost published found deadline sort saved fresh].freeze
-    OBJECTIVES = Profile::CHOICES["Objetivos"].zip(%w[job internship trainee bootcamp course project event certification voucher]).to_h.freeze
+    OBJECTIVES = { "Vagas profissionais" => "job", "Estágios" => "internship", "Trainees" => "trainee",
+      "Bancos de talentos" => "pool", "Bootcamps" => "bootcamp", "Cursos gratuitos" => "course",
+      "Cursos" => "course", "Trilhas" => "path", "Mentorias" => "mentoring", "Projetos práticos" => "project",
+      "Certificações" => "certification", "Vouchers" => "voucher", "Eventos" => "event",
+      "Workshops" => "workshop", "Treinamentos" => "training" }.freeze
+    GROUPS = {
+      "jobs" => ["Vagas de emprego", Opportunity::JOBS.keys],
+      "bootcamps" => ["Bootcamps", %w[bootcamp]],
+      "courses" => ["Cursos e capacitações", %w[course path mentoring]],
+      "projects" => ["Projetos práticos", %w[project]],
+      "certificates" => ["Certificações e vouchers", %w[certification voucher]],
+      "events" => ["Eventos e treinamentos", %w[event workshop training]]
+    }.freeze
+
+    def self.groups_for(categories)
+      return GROUPS.keys if categories.blank?
+      GROUPS.filter_map { |key, (_, types)| key if types.intersect?(categories) }
+    end
+
+    def self.save_choices!(profile, levels, groups)
+      previous = Array(profile.preferences["Objetivos"])
+      goals = groups.flat_map do |group|
+        types = GROUPS.fetch(group).last
+        retained = previous.select { |goal| types.include?(OBJECTIVES[goal]) }
+        retained.presence || types.map { |type| OBJECTIVES.invert.fetch(type) }
+      end
+      profile.seniorities = levels
+      unless previous.empty? && groups.sort == GROUPS.keys.sort
+        profile.preferences["Objetivos"] = goals
+      end
+      profile.save! if profile.changed? && (profile.persisted? || levels.any? || profile.preferences.present?)
+      defaults(profile)
+    end
 
     def self.defaults(profile)
       preferences = profile.preferences

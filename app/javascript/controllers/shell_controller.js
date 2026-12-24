@@ -19,7 +19,7 @@ export default class extends Controller {
   }
 
   reflectTheme() {
-    this.themeTarget.setAttribute("aria-pressed", document.documentElement.dataset.theme === "light")
+    this.themeTargets.forEach(button => button.setAttribute("aria-pressed", document.documentElement.dataset.theme === "light"))
   }
 
   collapse() {

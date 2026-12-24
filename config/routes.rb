@@ -20,8 +20,8 @@ Rails.application.routes.draw do
   end
   get "candidaturas", to: "home#preview", as: :applications
   get "capacitacoes", to: "opportunities#index", as: :learning
-  get "compatibilidade", to: "home#preview", as: :compatibility
-  get "automatizacoes", to: "home#preview", as: :automations
-  get "configuracoes", to: "home#preview", as: :settings
+  get "compatibilidade", to: redirect("/oportunidades", status: 302), as: :compatibility
+  get "automatizacoes", to: redirect("/configuracoes?section=automation", status: 302), as: :automations
+  get "configuracoes", to: "home#settings", as: :settings
   get "up" => "rails/health#show", as: :rails_health_check
 end

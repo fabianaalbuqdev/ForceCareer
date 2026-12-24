@@ -12,7 +12,7 @@
       <% if path == root_path || path == settings_path %>
         <p class="eyebrow"><%= path == root_path ? "Principal" : "Preferências" %></p>
       <% end %>
-      <%= link_to path, title: label, aria: { label: label, current: ("page" if current_page?(path)) } do %>
+      <%= link_to path, title: label, aria: { label: label, current: ("page" if current_section == path) } do %>
         <%= icon(symbol) %><span><%= label %></span>
       <% end %>
     <% end %>

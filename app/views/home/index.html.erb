@@ -1,27 +1,82 @@
-<section class="hero">
-  <%= render "summit" %>
-  <div class="relative">
-    <h1>Sua carreira Salesforce <em>começa aqui.</em></h1>
-    <p>Com o Fabi Force, explore oportunidades, acompanhe candidaturas e desenvolva suas competências.</p>
-    <%= link_to opportunities_path, class: "button" do %>
-      Explorar oportunidades <%= icon(:arrow) %>
+<div class="start profile-area catalog">
+  <section class="hero">
+    <%= render "summit" %>
+    <div class="relative">
+      <h1>Encontre sua próxima <em>oportunidade</em></h1>
+      <p>Explore vagas e desenvolva sua carreira no ecossistema Salesforce.</p>
+    </div>
+  </section>
+
+  <div class="launch card">
+    <%= turbo_frame_tag "resume-picker" do %>
+      <div class="resume-picker">
+        <h2><%= icon(:user) %> Seu currículo <small>Opcional</small></h2>
+        <% if turbo_frame_request? %>
+          <% flash.each do |type, message| %><p class="alert <%= type == "alert" ? "error" : "success" %>" role="status"><%= message %></p><% end %>
+        <% end %>
+        <% if @selected %>
+          <%= hidden_field_tag :resume_id, @selected.id, form: "start-search" %>
+          <%= render "profiles/summary", resume: @selected %>
+          <% if @versions.size > 1 %>
+            <details><summary>Selecionar outra versão</summary>
+              <% @versions.excluding(@selected).each do |resume| %>
+                <p><%= link_to "v#{resume.version} · #{resume.document.filename}", root_path(resume: resume.id), class: "external" %></p>
+              <% end %>
+            </details>
+          <% end %>
+          <details><summary>Substituir por nova versão</summary><%= render "profiles/upload", home: true %></details>
+        <% else %>
+          <%= render "profiles/upload", home: true %>
+        <% end %>
+        <small>O arquivo fica neste computador. A busca usa suas preferências e não analisa o currículo.</small>
+      </div>
+    <% end %>
+
+    <%= form_with url: search_opportunities_path, id: "start-search" do %>
+      <%= hidden_field_tag :intent, "home" %>
+      <fieldset>
+        <legend>Quais níveis você procura?</legend>
+        <p>Escolha um ou mais. Sem seleção, todos os níveis entram na busca.</p>
+        <div class="choices">
+          <% Profile::LEVELS.each do |level| %>
+            <label><%= check_box_tag "seniorities[]", level, @profile.seniorities.include?(level), id: nil %><%= level %></label>
+          <% end %>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>O que você quer encontrar?</legend>
+        <div class="choices types">
+          <% Opportunities::Query::GROUPS.each do |key, (label, types)| %>
+            <label><%= check_box_tag "groups[]", key, @groups.include?(key), id: nil %><%= label %></label>
+          <% end %>
+        </div>
+      </fieldset>
+      <% summary = @defaults.except("levels", "category").values.flatten.map { |v| Opportunity::COSTS.fetch(v, v) } %>
+      <% if @defaults["category"].present? && @defaults["category"].size < Opportunity::CATEGORIES.size %>
+        <% summary += @defaults["category"].map { |type| Opportunity::CATEGORIES[type] } %>
+      <% end %>
+      <p class="fine"><%= summary.join(" · ").truncate(110) %> <%= link_to "Editar preferências", settings_path(section: "preferences"), class: "external" %></p>
+      <% if @boards.none?(&:enabled) %>
+        <fieldset class="opt-in">
+          <legend>Escolha fontes para buscar novas vagas</legend>
+          <div class="choices">
+            <% @boards.each do |source| %>
+              <label><%= check_box_tag "activate[]", source.key, false, id: nil %><%= source.name %></label>
+            <% end %>
+          </div>
+          <small>As fontes selecionadas ficam ativas. Sem seleção, a busca usa apenas o catálogo local. Capacitações são cadastradas por link.</small>
+        </fieldset>
+      <% end %>
+      <%= button_tag class: "button launch-search", data: { turbo_submits_with: "Buscando oportunidades…" } do %>
+        <%= icon(:search) %> Buscar oportunidades
+      <% end %>
+      <small>Os níveis e tipos ficam salvos para a próxima pesquisa.</small>
     <% end %>
   </div>
-</section>
-<section class="metrics grid" aria-label="Indicadores">
-  <% measured = @last_run || @catalog.exists? %>
-  <%= render "metric", symbol: :case, label: "Oportunidades encontradas", value: (measured ? @catalog.count : nil),
-    hint: measured ? "Novas: #{@catalog.where(viewed_at: nil).count} · Favoritas: #{@catalog.where(saved: true).count}" : "Aguardando primeira busca" %>
-  <%= render "metric", symbol: :send, label: "Candidaturas realizadas", hint: "Nenhum envio registrado" %>
-  <%= render "metric", symbol: :cap, label: "Capacitações cadastradas", value: (measured ? @catalog.learning.count : nil),
-    hint: "Fontes de vagas ativas: #{@active_sources}" %>
-  <%= render "metric", symbol: :target, label: "Compatibilidade profissional", hint: "Análise ainda não realizada" %>
-</section>
-<div class="sections grid">
-  <%= render "panel", title: "Oportunidades recentes", symbol: :case, illustration: :search, state: "Nenhuma oportunidade encontrada", hint: "Busque vagas ou cadastre um link.", path: opportunities_path, items: @recent %>
-  <%= render "panel", title: "Perfil profissional", symbol: :user, illustration: :user,
-    state: @profile.display_name.presence || @profile.full_name.presence || (@profile.persisted? ? "Perfil local" : "Perfil ainda não configurado"),
-    hint: @profile.persisted? ? @profile.overview : "Seu perfil reunirá seus objetivos e competências.", path: profile_path %>
-  <%= render "panel", title: "Capacitações", symbol: :cap, illustration: :book, state: "Nenhuma capacitação cadastrada", hint: "Adicione cursos, eventos ou trilhas por link.", path: learning_path, items: @learning %>
-  <%= render "panel", title: "Atividade recente", symbol: :activity, illustration: :clock, state: @last_run ? "Última busca · #{@last_run.label}" : "Nenhuma pesquisa realizada", hint: @last_run ? l(@last_run.created_at) : "As buscas aparecerão aqui.", path: opportunities_path(history: 1) %>
+  <div class="actions justify-between">
+    <% if @last_run %>
+      <span>Última busca · <%= l @last_run.created_at %> · <%= @last_run.label %></span>
+    <% end %>
+    <%= link_to "Ver resultados anteriores", opportunities_path, class: "external" %>
+  </div>
 </div>

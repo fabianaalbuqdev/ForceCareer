@@ -1,0 +1,17 @@
+<h3><%= resume.document.filename %></h3>
+<p>Versão <%= resume.version %> · <%= l resume.created_at.to_date %> · <%= Resume::STATES.fetch(resume.state) %></p>
+<% if resume.state != "reviewed" %>
+  <% hints = resume.suggestions %>
+  <% if hints.present? %>
+    <div class="hints">
+      <strong>Sugestões para revisar</strong>
+      <% if hints["full_name"].present? %><p><%= hints["full_name"] %></p><% end %>
+      <% if hints["skills"].present? %><p><%= hints["skills"].join(" · ").truncate(110) %></p><% end %>
+      <% hints.fetch("excerpts", {}).each do |section, text| %>
+        <p><%= section %> · <%= text.squish.truncate(85) %></p>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>
+<%= link_to resume.state == "reviewed" ? "Visualizar currículo" : "Visualizar e revisar",
+  profile_path(tab: "resumes", review_id: resume.id, anchor: "resume-#{resume.id}"), data: { turbo_frame: "_top" }, class: "external" %>

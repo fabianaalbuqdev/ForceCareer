@@ -8,37 +8,40 @@ class OpportunitiesController < ApplicationController
   end
 
   def index
+    return redirect_to settings_path(section: "sources") if params[:sources]
+    return redirect_to settings_path(section: "history") if params[:history]
     @learning = request.path == learning_path
     @path = @learning ? learning_path : opportunities_path
-    @boards = Source.automated.order(:key)
+    @enabled = Source.automated.where(enabled: true).exists?
     @filters = params[:profile] == "1" ? Opportunities::Query.defaults(Profile.local) : filters
     if @learning
       @filters["category"] = Array(@filters["category"]) & Opportunity::EDUCATION.keys
       @filters.delete("category") if @filters["category"].empty?
     end
-    @history = SearchRun.order(id: :desc).includes(source_search_runs: :source).limit(20)
+    @last_run = SearchRun.last
     scope = @learning ? Opportunity.learning : Opportunity.all
     items = Opportunities::Query.new(@filters).call(scope)
     @total = items.count
     @pages = [(@total / 12.0).ceil, 1].max
     @page = params[:page].to_i.clamp(1, @pages)
-    @items = items.includes(:sources, :specialties).offset((@page - 1) * 12).limit(12)
+    @items = items.includes(:opportunity_sources).offset((@page - 1) * 12).limit(12)
     @pagination = { filters: @filters }
   end
 
   def search
+    return search_from_home if params[:intent] == "home"
     unless params[:intent] == "collect"
       path = params[:learning] == "1" ? learning_path(filters: filters) : opportunities_path(filters: filters)
       return redirect_to path, status: :see_other
     end
     run = Opportunities::Search.new.call(Array(params[:boards]) & Source::BOARDS.keys, filters)
-    redirect_to opportunities_path(filters: filters, history: 1), notice: "Pesquisa · #{run.label}", status: :see_other
+    show_results(run, filters)
   end
 
   def toggle_source
     source = Source.automated.find_by!(key: params[:key])
     source.update!(enabled: params[:enabled] == "1")
-    redirect_to opportunities_path(sources: 1, filters: filters), notice: "Fonte atualizada.", status: :see_other
+    redirect_to settings_path(section: "sources"), notice: "Fonte atualizada.", status: :see_other
   end
 
   def show
@@ -81,10 +84,48 @@ class OpportunitiesController < ApplicationController
       @item.update!(archived_at: @item.archived_at ? nil : Time.current)
     else return head :bad_request
     end
-    redirect_to @item, status: :see_other
+    if params[:list] == "1"
+      options = { filters: filters, page: params[:page].to_i }
+      redirect_to params[:learning] == "1" ? learning_path(options) : opportunities_path(options), status: :see_other
+    else
+      redirect_to @item, status: :see_other
+    end
   end
 
   private
+
+  def search_from_home
+    groups = Array(params[:groups]).uniq
+    levels = Array(params[:seniorities]).uniq
+    if groups.empty? || (groups - Opportunities::Query::GROUPS.keys).any? || (levels - Profile::LEVELS).any?
+      return redirect_to root_path, alert: "Selecione pelo menos um tipo de oportunidade e confira os níveis.", status: :see_other
+    end
+    profile = Profile.local
+    if params[:resume_id].present? && !profile.resumes.exists?(id: params[:resume_id])
+      return redirect_to root_path, alert: "Essa versão não está mais disponível. Escolha outra.", status: :see_other
+    end
+    selected = Opportunities::Query.save_choices!(profile, levels, groups)
+    if params[:activate].present? && !Source.automated.where(enabled: true).exists?
+      Source.automated.where(key: Array(params[:activate]) & Source::BOARDS.keys).update_all(enabled: true)
+    end
+    keys = Source.automated.where(enabled: true).pluck(:key)
+    if keys.empty?
+      return redirect_to opportunities_path(filters: selected), notice: "Nenhuma fonte ativa. Exibindo somente o catálogo local.", status: :see_other
+    end
+    run = Opportunities::Search.new.call(keys, selected)
+    show_results(run, selected)
+  rescue Opportunities::Search::Busy => error
+    redirect_to root_path, alert: error.message, status: :see_other
+  end
+
+  def show_results(run, selected)
+    message = case run.state
+    when "partial" then "Busca parcial. Os resultados das fontes disponíveis foram preservados."
+    when "failed" then "Nenhuma fonte pôde ser atualizada. Consulte o histórico ou tente mais tarde."
+    else "Pesquisa concluída. Confira os resultados do catálogo atualizado."
+    end
+    redirect_to opportunities_path(filters: selected), notice: message, status: :see_other
+  end
 
   def load_item
     @item = Opportunity.find(params[:id])

@@ -1,18 +1,9 @@
 <p>O processamento é local. Cada envio cria uma versão e mantém a anterior. Revise antes de ativar.</p>
-<%= form_with url: profile_resumes_path, multipart: true, data: { controller: "upload", action: "turbo:submit-start->upload#start turbo:submit-end->upload#finish" } do |f| %>
-  <label class="drop" data-action="dragover->upload#over drop->upload#drop">
-    <%= icon(:case) %>
-    <strong>Arraste o currículo ou selecione o arquivo</strong>
-    PDF ou DOCX · até <%= Resumes::TextExtractor::LIMIT / 1_000_000 %> MB
-    <%= file_field_tag :document, accept: ".pdf,.docx", required: true, data: { upload_target: "input", action: "upload#describe" } %>
-    <span role="status" data-upload-target="status"></span>
-  </label>
-  <%= f.submit "Enviar nova versão", class: "button" %>
-<% end %>
+<%= render "profiles/upload" %>
 <% resumes = @profile.resumes.newest.with_attached_document %>
 <% if resumes.empty? %><p>Nenhum currículo enviado.</p><% end %>
 <% resumes.each do |resume| %>
-  <article class="version">
+  <article class="version" id="resume-<%= resume.id %>">
     <h3>Versão <%= resume.version %> · <%= resume.document.filename %></h3>
     <p><%= number_to_human_size(resume.document.byte_size) %> · <%= l resume.created_at %></p>
     <div class="actions">
@@ -33,7 +24,7 @@
     <% if resume.state == "reviewed" %>
       <details><summary>Texto revisado</summary><pre><%= resume.reviewed_text.presence || "Sem transcrição" %></pre></details>
     <% else %>
-      <details <%= "open" if @resume == resume && flash[:alert] %>><summary>Revisar dados e sugestões</summary>
+      <details <%= "open" if params[:review_id] == resume.id.to_s || (@resume == resume && flash[:alert]) %>><summary>Revisar dados e sugestões</summary>
         <%= render "profiles/review", resume: resume %>
       </details>
     <% end %>

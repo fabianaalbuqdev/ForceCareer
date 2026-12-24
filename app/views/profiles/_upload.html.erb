@@ -1,0 +1,12 @@
+<%= form_with url: profile_resumes_path, multipart: true, data: { controller: "upload", action: "turbo:submit-start->upload#start turbo:submit-end->upload#finish" } do |f| %>
+  <%= hidden_field_tag :home, 1 if local_assigns[:home] %>
+  <label class="drop" data-action="dragover->upload#over drop->upload#drop">
+    <%= icon(:case) %>
+    <strong>Arraste o currículo ou selecione o arquivo</strong>
+    PDF ou DOCX · até <%= Resumes::TextExtractor::LIMIT / 1_000_000 %> MB
+    <%= file_field_tag :document, accept: ".pdf,.docx", required: true, data: { upload_target: "input", action: "upload#describe" } %>
+    <span role="status" data-upload-target="status"></span>
+  </label>
+  <%= f.submit local_assigns[:home] ? "Enviar currículo" : "Enviar nova versão", class: "button secondary", data: { turbo_submits_with: "Processando…" } %>
+<% end %>
+

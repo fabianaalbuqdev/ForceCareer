@@ -1,9 +1,17 @@
+<% if @current %>
+  <%= render "profiles/summary", resume: @current %>
+<% else %>
+  <%= render "profiles/upload" %>
+<% end %>
 <% if @profile.persisted? %>
   <h3><%= @profile.display_name.presence || @profile.full_name.presence || "Perfil local" %></h3>
   <p><%= @profile.headline %></p>
-  <p><%= @profile.overview %></p>
+  <p>Informações confirmadas por você</p>
   <dl class="profile-fields">
-    <% { "Objetivo" => @profile.goal, "Níveis de interesse" => @profile.seniorities.join(", "),
+    <% { "Experiências" => @profile.experiences.pluck(:position, :company).map { |pair| pair.join(" · ") }.join(", "),
+      "Formação" => @profile.educations.pluck(:course).join(", "),
+      "Certificações e conquistas" => @profile.certifications.pluck(:name).join(", "),
+      "Objetivo" => @profile.goal, "Níveis de interesse" => @profile.seniorities.join(", "),
       "Áreas de interesse" => @profile.specialties.pluck(:name).join(", "),
       "Competências atuais" => @profile.profile_skills.where(confirmed: true).includes(:skill).map { |item| item.skill.name }.join(", "),
       "Quero aprender" => @profile.profile_skills.where(desired: true).includes(:skill).map { |item| item.skill.name }.join(", ") }.each do |key, value| %>
@@ -16,7 +24,7 @@
 <% end %>
 <div class="actions">
   <%= link_to "Dados profissionais", profile_path(tab: "details"), class: "button" %>
-  <%= link_to "Meus currículos", profile_path(tab: "resumes"), class: "button secondary" %>
+  <%= link_to "Ir para a busca", root_path, class: "button secondary" %>
 </div>
 <% if @profile.persisted? %>
   <details>

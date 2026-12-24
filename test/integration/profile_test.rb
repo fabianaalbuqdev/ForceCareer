@@ -38,7 +38,7 @@ class ProfileTest < ActionDispatch::IntegrationTest
     assert_equal %w[Estágio Júnior Pleno], Profile.local.seniorities
     assert_equal ["Inglês"], Profile.local.preferences["Idiomas"]
     assert_equal ["Salesforce QA"], Profile.local.specialties.pluck(:name)
-    get root_path
+    get profile_path
     assert_select "h3", "Teste local"
     { experiences: { company: "Fictícia", position: "Teste" }, educations: { institution: "Fictícia", course: "Teste" },
       certifications: { name: "Fictícia", kind: "Badge" }, profile_skills: { name: "LWC", confirmed: "1" } }.each do |tab, values|
@@ -113,6 +113,19 @@ class ProfileTest < ActionDispatch::IntegrationTest
     post retry_read_profile_resume_path(resume)
     assert_equal resume, Resume.sole
     assert_equal "failed", resume.reload.state
+  end
+
+  test "upload in home picker leaves review pending" do
+    post profile_resumes_path, params: { home: "1", document: upload(pdf) }, headers: { "Turbo-Frame" => "resume-picker" }
+    resume = Resume.sole
+    @blobs << resume.document.blob
+    assert_redirected_to root_path(resume: resume.id)
+    follow_redirect!
+    assert_select "#resume-picker input[name=resume_id][value=?]", resume.id.to_s
+    assert_select "#resume-picker a", "Visualizar e revisar"
+    assert_not resume.is_default?
+    get profile_path(tab: "resumes")
+    assert_response :success
   end
 
   test "invalid uploads are rejected" do

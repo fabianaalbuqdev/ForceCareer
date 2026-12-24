@@ -5,12 +5,16 @@ class ProfilesController < ProfileAreaController
     @tab = params[:tab].to_s
     @tab = "overview" unless ProfilesHelper::TABS.key?(@tab)
     session[:profile_access] = true
+    if @tab == "overview"
+      @current = @profile.active_resume || @profile.resumes.newest.first
+    end
   end
 
   def update
     if params[:tab] == "preferences"
       @tab = "preferences"
       save_preferences
+      return redirect_to settings_path(section: "preferences"), notice: "Preferências salvas.", status: :see_other if params[:settings]
     else
       @tab = "details"
       values = params.require(:profile).permit(*Profile::FIELDS.keys).to_h.transform_values { |v| v.to_s.strip }

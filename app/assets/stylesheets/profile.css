@@ -36,3 +36,43 @@
 .catalog .profile-fields dd {font-size:15px}
 .catalog .badge {font-weight:600}
 @media(max-width:1050px){.catalog-search {grid-template-columns:1fr}}
+
+.start .hero {padding:24px clamp(20px,3vw,36px)}
+.start .hero h1 {font-size:clamp(26px,3vw,38px);max-width:68%;line-height:1.12}
+.start .hero p {margin:10px 0 0;font-size:16px;max-width:62%}
+.start .summit {width:39%}
+.launch {display:grid;grid-template-columns:36% minmax(0,1fr);margin-top:20px;--inset:clamp(18px,2vw,28px)}
+.launch>*,.launch fieldset {min-width:0}
+.launch>turbo-frame {display:block;border-right:1px solid var(--line)}
+.launch>form,.resume-picker {padding:var(--inset)}
+.resume-picker h2,.launch legend {font-size:18px;font-weight:650}
+.resume-picker h2 {display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.resume-picker h2 svg,.profile-area .external {color:var(--accent)}
+.resume-picker h2 small {margin-left:auto;font-weight:400;font-size:13px}
+.resume-picker .button,.launch-search {width:100%}
+.resume-picker details,.resume-picker p,.resume-picker>small {margin:12px 0}
+.resume-picker summary,.profile-menu summary {color:var(--accent);cursor:pointer;font-weight:550}
+.hints,.opt-in {background:var(--wash);border-radius:12px;padding:14px;margin:14px 0;font-size:14px}
+.launch .opt-in legend {float:left;width:100%;font-size:15px}
+.launch .opt-in .choices {clear:both;padding-top:8px}
+.launch p,.start>.actions {color:var(--muted);font-size:14px}
+.launch .choices {margin:9px 0 16px;gap:7px}
+.launch .choices label {padding:8px 10px}
+.launch .types {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.launch .types label {display:flex;align-items:center;height:100%}
+.launch input[type=checkbox] {flex-shrink:0}
+.launch-search {margin-top:12px;justify-content:center}
+.launch-search+small {text-align:center}
+.launch :disabled {opacity:.7;cursor:wait}
+.settings-list>details:first-child {margin:0;padding:0;border:0}
+.settings-list>details>summary {font-size:18px}
+@media(max-width:1050px){
+  .launch {grid-template-columns:100%}
+  .launch>turbo-frame {border-right:0;border-bottom:1px solid var(--line)}
+}
+@media(max-width:650px){
+  .start .hero :is(h1,p) {max-width:100%}
+  .start .summit {opacity:.18;width:70%}
+  .launch .types {grid-template-columns:100%}
+  .resume-picker .drop {padding:14px 8px;font-size:14px}
+}
