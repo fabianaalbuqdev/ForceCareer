@@ -32,6 +32,7 @@ class ProfilesController < ProfileAreaController
       @profile.destroy! if @profile.persisted?
       skills.each(&:destroy!)
     end
+    session.delete(:analysis)
     saved("Perfil e dados profissionais excluídos.")
   end
 
@@ -39,7 +40,7 @@ class ProfilesController < ProfileAreaController
 
   def save_preferences
     input = params.fetch(:preferences, ActionController::Parameters.new)
-    selected = input.permit(*Profile::LOCATION, Profile::CHOICES.keys.index_with { [] }).to_h
+    selected = input.permit(*Profile::DECLARATIONS, *Profile::LOCATION, Profile::CHOICES.keys.index_with { [] }).to_h
     @profile.preferences = selected.reject { |_, v| v.blank? }
     @profile.seniorities = Array(params[:seniorities]).uniq
     names = Array(params[:specialties]) & Specialty::GROUPS.values.flatten

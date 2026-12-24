@@ -1,0 +1,16 @@
+<% if report.learning? %>
+  <strong>Relevância educacional</strong>
+  <p><%= @analysis.relevance(item) %></p>
+  <small>Confira os pré-requisitos e a disponibilidade na fonte.</small>
+  <% if report.blocked? %><p class="danger">Há condição obrigatória não atendida.</p><% end %>
+<% else %>
+  <div class="guidance guidance-<%= report.guidance.status %>">
+    <strong><%= report.guidance.label %></strong>
+    <span><%= report.guidance.reason %></span>
+    <% if report.duration %><small>Experiência pedida · <%= report.duration.truncate(220) %></small><% end %>
+    <% if report.matched.any? && !report.guidance.prioritize? %><small>Confirmadas · <%= report.matched.first(3).join(" · ") %></small><% end %>
+    <% related = report.technical.select { |row| row[:related] }.pluck(:name) %>
+    <% if related.any? %><small>Você tem uma base para aprender <%= related.first(3).to_sentence %>.</small><% end %>
+    <small><%= report.score.value ? "Compatibilidade estimada · #{report.score.value}/100" : "Sem nota · #{report.score.reason}" %> · Confiança <%= report.score.confidence.downcase %></small>
+  </div>
+<% end %>

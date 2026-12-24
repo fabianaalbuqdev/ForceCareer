@@ -8,7 +8,7 @@ class HomeController < ApplicationController
     @groups = Opportunities::Query.groups_for(@defaults["category"])
     @boards = Source.automated.order(:key).to_a
     @versions = @profile.resumes.newest.with_attached_document.to_a
-    @selected = @versions.find { |r| r.id.to_s == params[:resume].to_s } ||
+    @selected = @versions.find { |r| r.id.to_s == (params[:resume].presence || session[:analysis]).to_s } ||
       @versions.find(&:is_default?) || @versions.first
   end
 

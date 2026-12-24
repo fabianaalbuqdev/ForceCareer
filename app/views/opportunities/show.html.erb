@@ -17,6 +17,11 @@
     <%= button_to @item.archived_at ? "Restaurar" : "Arquivar", organize_opportunity_path(@item), method: :patch,
       params: { operation: "archive", confirm: "1" }, form: { data: { turbo_confirm: "Confirmar alteração no arquivo?" } }, class: "button secondary" %>
   </div>
+  <% if @report %>
+    <%= render "analysis" %>
+  <% else %>
+    <p>Oportunidade não analisada. <%= @analysis_hint %> <%= link_to "Analisar no Início", root_path, class: "external" %></p>
+  <% end %>
   <h2>Fontes originais</h2>
   <% @item.opportunity_sources.includes(:source).each do |origin| %>
     <p><%= external_link("Abrir original · #{origin.source.name}", origin.url) %>

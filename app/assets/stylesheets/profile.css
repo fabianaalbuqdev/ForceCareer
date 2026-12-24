@@ -76,3 +76,21 @@
   .launch .types {grid-template-columns:100%}
   .resume-picker .drop {padding:14px 8px;font-size:14px}
 }
+.analysis-options {margin:14px 0 6px;font-size:14px}
+.analysis-options summary,.analysis-panel summary {cursor:pointer;color:var(--accent)}
+.analysis-options label {display:block;margin:12px 0}
+.analysis-panel {padding:clamp(16px,3vw,28px);font-size:16px}
+.analysis-panel .criterion {border-left:3px solid var(--accent);padding-left:14px}
+.analysis-panel .criterion small {white-space:normal}
+.launch .launch-search {white-space:normal;text-align:center}
+.launch .launch-search svg {flex-shrink:0}
+.result-card.profile-body {padding:clamp(16px,2vw,24px)}
+.result-card .result-date {white-space:normal}
+.result-card .actions {margin:14px 0 0}
+.result-card p,.result-card .hints {margin:10px 0}
+.guidance {display:grid;gap:5px;border-left:3px solid var(--accent);padding-left:12px}
+.guidance strong {font-size:16px}
+.guidance small {margin:0;white-space:normal}
+.guidance-blocked,.guidance-closed {border-color:var(--error)}
+.guidance-prioritize {border-color:#16a384}
+.guidance-check,.guidance-low {border-color:#d39b39}

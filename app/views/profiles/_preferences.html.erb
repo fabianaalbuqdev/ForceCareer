@@ -31,5 +31,12 @@
       <label><%= key %><%= text_field_tag "preferences[#{key}]", @profile.preferences[key], maxlength: 200 %></label>
     <% end %>
   </div>
+  <h3>Condições para participar</h3>
+  <p>Respostas opcionais para a análise local. Escolher um idioma para a busca não confirma fluência.</p>
+  <div class="profile-fields">
+    <% Profile::DECLARATIONS.each do |key| %>
+      <label><%= key %><%= select_tag "preferences[#{key}]", options_for_select(%w[Sim Não], @profile.preferences[key]), include_blank: "Não informado" %></label>
+    <% end %>
+  </div>
   <%= f.submit "Salvar preferências", class: "button" %>
 <% end %>

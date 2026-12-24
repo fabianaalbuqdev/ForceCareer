@@ -28,7 +28,7 @@
         <% else %>
           <%= render "profiles/upload", home: true %>
         <% end %>
-        <small>O arquivo fica neste computador. A busca usa suas preferências e não analisa o currículo.</small>
+        <small>O arquivo fica neste computador. A análise combina esta versão com o perfil, incluindo dados confirmados em revisões anteriores.</small>
       </div>
     <% end %>
 
@@ -72,10 +72,15 @@
           <small>As fontes selecionadas ficam ativas. Sem seleção, a busca usa apenas o catálogo local. Capacitações são cadastradas por link.</small>
         </fieldset>
       <% end %>
-      <%= button_tag class: "button launch-search", data: { turbo_submits_with: "Buscando oportunidades…" } do %>
-        <%= icon(:search) %> Buscar oportunidades
+      <details class="analysis-options">
+        <summary>Opções de análise</summary>
+        <label><%= check_box_tag :skip_analysis, "1" %>Buscar sem analisar currículo ou perfil</label>
+        <p>Sem currículo, usamos o perfil. Se faltarem informações, você ainda verá as oportunidades.</p>
+      </details>
+      <%= button_tag class: "button launch-search", data: { turbo_submits_with: "Processando busca…" } do %>
+        <%= icon(:search) %> Analisar currículo e buscar oportunidades
       <% end %>
-      <small>Os níveis e tipos ficam salvos para a próxima pesquisa.</small>
+      <small>Análise local por regras. Os níveis e tipos ficam salvos.</small>
     <% end %>
   </div>
   <div class="actions justify-between">

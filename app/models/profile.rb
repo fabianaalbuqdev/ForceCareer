@@ -24,6 +24,7 @@ class Profile < ApplicationRecord
       "Bancos de talentos", "Cursos", "Trilhas", "Mentorias", "Workshops", "Treinamentos"],
     "Mobilidade" => ["Aceito mudança", "Tenho interesse em oportunidades internacionais"]
   }.freeze
+  DECLARATIONS = ["Inglês fluente", "Espanhol fluente", "Matrícula ativa", "Disponibilidade presencial"].freeze
   LOCATION = ["Cidade", "Estado", "País", "Disponibilidade profissional", "Pretensão salarial"].freeze
 
   validates :email, format: { with: URI::MailTo::EMAIL_REGEXP, message: "Informe um e-mail válido." }, allow_blank: true
@@ -31,7 +32,9 @@ class Profile < ApplicationRecord
   validate do
     errors.add(:base, "Selecione níveis válidos.") unless seniorities.is_a?(Array) && (seniorities - LEVELS).empty? && seniorities.uniq == seniorities
     preferences.each do |key, value|
-      valid = if CHOICES.key?(key)
+      valid = if DECLARATIONS.include?(key)
+        %w[Sim Não].include?(value)
+      elsif CHOICES.key?(key)
         value.is_a?(Array) && (value - CHOICES[key]).empty?
       else
         LOCATION.include?(key) && value.is_a?(String) && value.size <= 200

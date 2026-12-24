@@ -22,6 +22,7 @@
     <h2><%= @total %> <%= @total == 1 ? "resultado" : "resultados" %> no catálogo</h2>
     <%= link_to "Cadastrar por link", new_opportunity_path(learning: (@learning ? 1 : nil)), class: "external" %>
   </div>
+  <%= render "analysis_summary" %>
   <% if @last_run && %w[partial failed interrupted].include?(@last_run.state) %>
     <p class="alert">Última busca: <%= @last_run.label.downcase %>. Os registros anteriores foram preservados.
       <%= link_to "Consultar histórico", settings_path(section: "history"), class: "external" %></p>
@@ -57,16 +58,16 @@
     </section>
   <% end %>
   <% @items.each do |item| %>
-    <article class="card profile-body mb-4">
+    <article class="card profile-body result-card mb-4">
       <div class="flex flex-wrap items-center gap-2">
         <span class="badge"><%= Opportunity::CATEGORIES[item.category] %></span>
         <% unless item.viewed_at %><span class="badge">Nova</span><% end %>
         <small><%= Opportunity::STATES[item.availability] %></small>
       </div>
       <h2 class="mt-3"><%= link_to item.title, opportunity_path(item), class: "result-title" %></h2>
-      <p><%= [item.organization, item.location, item.country, item.work_mode, item.levels.join(", ")].compact_blank.join(" · ") %></p>
-      <% if item.work_mode == "Remoto" %><small><%= item.remote_scope %></small><% end %>
-      <small>
+      <% if @analysis %><div class="hints"><%= render "comparison", report: @analysis.results.fetch(item.id), item: item %></div><% end %>
+      <p><%= [item.organization, *result_location(item), item.levels.join(", ")].compact_blank.join(" · ") %></p>
+      <small class="result-date">
         <% if item.deadline %>Até <%= l item.deadline %>
         <% elsif item.published_on %>Publicada em <%= l item.published_on %>
         <% else %>Identificada em <%= l item.created_at.to_date %><% end %>

@@ -68,6 +68,18 @@ module OpportunitiesHelper
     }
   }.freeze
 
+  def result_location(item)
+    location = item.location
+    country = item.country
+    location = nil if country.present? && Opportunities::Normalizer.country(location) == country
+    if item.work_mode == "Remoto"
+      return [location, "Remoto no Brasil"] if country == "Brasil"
+      return [item.remote_scope] if item.remote_scope.start_with?("Remoto global")
+      return [location, country, "Remoto", item.remote_scope]
+    end
+    [location, country, item.work_mode]
+  end
+
   def external_link(label, url)
     return "Link indisponível" unless Opportunities::Links.key(url)
     link_to label, url, target: "_blank", rel: "noopener noreferrer", class: "external"

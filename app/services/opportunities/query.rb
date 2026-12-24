@@ -1,6 +1,6 @@
 module Opportunities
   class Query
-    SORTS = { "recent" => "Mais recentes", "oldest" => "Mais antigas", "updated" => "Última atualização",
+    SORTS = { "recent" => "Mais recentes", "match" => "Maior compatibilidade", "education" => "Maior relevância educacional", "oldest" => "Mais antigas", "updated" => "Última atualização",
       "deadline" => "Prazo de inscrição", "title" => "Título A–Z" }.freeze
     MULTI = %w[levels area work_mode contract language category].freeze
     SINGLE = %w[q organization location country source state cost published found deadline sort saved fresh].freeze

@@ -21,6 +21,8 @@ class OpportunitiesController < ApplicationController
     @last_run = SearchRun.last
     scope = @learning ? Opportunity.learning : Opportunity.all
     items = Opportunities::Query.new(@filters).call(scope)
+    @analysis = current_analysis
+    @analysis&.analyze(items)
     @total = items.count
     if @total.zero?
       @source_counts = Source.verified.group(:enabled).count
@@ -30,7 +32,14 @@ class OpportunitiesController < ApplicationController
     end
     @pages = [(@total / 12.0).ceil, 1].max
     @page = params[:page].to_i.clamp(1, @pages)
-    @items = items.includes(opportunity_sources: :source).offset((@page - 1) * 12).limit(12)
+    offset = (@page - 1) * 12
+    if @analysis && %w[match education].include?(@filters["sort"])
+      rows = items.select(:id, :category, :deadline, :archived_at, :closed, :verified_at, :published_on, :created_at, :cost)
+      ids = @analysis.rank(rows, @filters["sort"]).slice(offset, 12).map(&:id)
+      @items = Opportunity.where(id: ids).includes(opportunity_sources: :source).in_order_of(:id, ids)
+    else
+      @items = items.includes(opportunity_sources: :source).offset(offset).limit(12)
+    end
     @pagination = { filters: @filters }
   end
 
@@ -74,6 +83,10 @@ class OpportunitiesController < ApplicationController
   end
 
   def show
+    @analysis = current_analysis
+    return unless @analysis
+    @analysis.analyze(Opportunities::Query.new(Opportunities::Query.defaults(Profile.local)).call)
+    @report = @analysis.compare(@item)
   end
 
   def new
@@ -123,6 +136,23 @@ class OpportunitiesController < ApplicationController
 
   private
 
+  def current_analysis
+    choice = session[:analysis]
+    return unless choice
+    profile = Profile.local
+    if choice != "profile"
+      resume = profile.resumes.find_by(id: choice)
+      unless resume
+        @analysis_hint = "O currículo selecionado foi excluído. Selecione outra versão no Início."
+        return
+      end
+    end
+    candidate = Compatibility::Candidate.new(profile, resume)
+    return Compatibility::Catalog.new(candidate) if candidate.available?
+    @analysis_hint = "Envie um currículo com texto legível ou confirme competências em Meu currículo."
+    nil
+  end
+
   def search_from_home
     groups = Array(params[:groups]).uniq
     levels = Array(params[:seniorities]).uniq
@@ -134,6 +164,8 @@ class OpportunitiesController < ApplicationController
       return redirect_to root_path, alert: "Essa versão não está mais disponível. Escolha outra.", status: :see_other
     end
     selected = Opportunities::Query.save_choices!(profile, levels, groups)
+    session[:analysis] = params[:skip_analysis] == "1" ? nil : (params[:resume_id].presence || "profile")
+    selected["sort"] = groups.include?("jobs") ? "match" : "education" if session[:analysis]
     if (params[:activate].present? || params[:activate_all] == "1") && !Source.automated.where(enabled: true).exists?
       eligible = Source.verified.pluck(:key)
       keys = params[:activate_all] == "1" ? eligible : Array(params[:activate]) & eligible

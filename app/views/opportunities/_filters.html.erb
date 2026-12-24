@@ -2,7 +2,7 @@
   <%= hidden_field_tag :learning, "1" if @learning %>
   <div class="catalog-search">
     <label>Palavra-chave<%= search_field_tag "filters[q]", @filters["q"], placeholder: "Salesforce, LWC, Agentforce…", maxlength: 120 %></label>
-    <label>Ordenar por<%= select_tag "filters[sort]", options_for_select(Opportunities::Query::SORTS.invert, @filters["sort"]) %></label>
+    <label>Ordenar por<%= select_tag "filters[sort]", options_for_select((@analysis ? Opportunities::Query::SORTS : Opportunities::Query::SORTS.except("match", "education")).invert, @filters["sort"]) %></label>
     <%= button_tag "Filtrar catálogo", name: "intent", value: "filter", class: "button secondary" %>
   </div>
   <div class="actions">

@@ -1,3 +1,8 @@
+<p>A análise usa a versão escolhida no Início e as informações confirmadas no perfil, inclusive de revisões anteriores.</p>
+<div class="actions">
+  <%= link_to "Confirmar competências", profile_path(tab: "profile_skills"), class: "button secondary" %>
+  <%= link_to "Informar idiomas e condições", settings_path(section: "preferences"), class: "button secondary" %>
+</div>
 <% if @current %>
   <%= render "profiles/summary", resume: @current %>
 <% else %>

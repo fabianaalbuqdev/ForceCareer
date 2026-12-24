@@ -1,0 +1,50 @@
+<section class="hints analysis-panel">
+  <h2><%= @report.learning? ? "O que você pode aprender?" : "Vale a pena se candidatar?" %></h2>
+  <small><%= @analysis.candidate.label %> · <%= l @report.created_at %></small>
+  <%= render "comparison", report: @report, item: @item %>
+  <% if @report.learning? %>
+    <p>Conteúdo identificado · <%= @report.topics.join(", ").presence || "A confirmar" %></p>
+    <p>Os temas ensinados não são tratados como pré-requisitos. A participação depende das condições da instituição.</p>
+  <% end %>
+  <% if @report.rows.empty? %><p>Não há requisitos explícitos suficientes para comparar.</p><% end %>
+  <% { "Competências e critérios atendidos" => @report.rows.select { |r| r[:state] == :met },
+       "Competências transferíveis" => @report.rows.select { |r| [:transfer, :partial].include?(r[:state]) && r[:related] },
+       "Requisitos que merecem atenção" => @report.attention.reject { |r| r[:related] } }.each do |heading, rows| %>
+    <% next if rows.empty? %>
+    <details <%= "open" if rows.any? { |r| r[:state] == :no } %>>
+      <summary><%= heading %> (<%= rows.size %>)</summary>
+      <% rows.each do |row| %>
+        <p class="criterion"><strong><%= row[:name] %> · <%= Compatibility::Analysis::STATES.fetch(row[:state]) %></strong>
+          <small><%= Compatibility::Analysis::GROUPS.fetch(row[:group]) %> <%= { required: "· Obrigatório", optional: "· Desejável", unspecified: "· Importância não especificada" }[row[:priority]] unless row[:technical] %></small>
+          <%= row[:note] %>
+          <small>Anúncio · “<%= row[:quote].truncate(450) %>”</small>
+        </p>
+      <% end %>
+    </details>
+  <% end %>
+  <p>Uma informação ausente não comprova falta de conhecimento.</p>
+  <%= link_to "Confirmar competências", profile_path(tab: "profile_skills"), class: "external" %> ·
+  <%= link_to "Revisar condições", settings_path(section: "preferences"), class: "external" %>
+  <% unless @report.learning? %>
+    <details>
+      <summary>Capacitações recomendadas</summary>
+      <%= render "recommendations", courses: @analysis.recommend(@report.gaps), names: @report.gaps %>
+    </details>
+  <% end %>
+  <details>
+    <summary>Metodologia · versão <%= Compatibility::Catalog::VERSION %></summary>
+    <% if @report.score %>
+      <p>A orientação considera encerramento, condições obrigatórias, foco em Salesforce e preferências antes da nota. Só sugerimos priorizar a partir de 70 pontos e com competência técnica confirmada.</p>
+      <p>Pesos de referência e aproveitamento dos critérios avaliáveis</p>
+      <% Compatibility::Score::WEIGHTS.each do |group, weight| %>
+        <% ratio = @report.score.breakdown[group] %>
+        <small><%= Compatibility::Analysis::GROUPS[group] %> · peso <%= weight %>% · <%= ratio ? "#{(100 * ratio).round}% dos pontos" : "sem dados" %></small>
+      <% end %>
+      <p>Atendido vale 100%, evidência parcial 50%, transferência 25% e incompatibilidade explícita 0%. Dados desconhecidos ficam fora da média, que usa apenas os pesos avaliáveis. Elegibilidade aparece separadamente.</p>
+      <p>Para pontuar, precisamos de dois critérios profissionais ou técnicos avaliáveis, ao menos uma confirmação ou negativa, cobertura mínima de 60% e evidência para cada competência obrigatória. Menções sem importância definida não entram na nota.</p>
+    <% else %>
+      <p>Comparamos temas com demandas das vagas e interesses. Priorizamos lacunas frequentes, gratuidade e preferências. Confira as datas e restrições.</p>
+    <% end %>
+    <p>Regras locais podem interpretar trechos incorretamente. A estimativa não representa um ATS oficial, chance de contratação ou garantia de participação.</p>
+  </details>
+</section>

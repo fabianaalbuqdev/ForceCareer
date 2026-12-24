@@ -1,0 +1,9 @@
+<% if courses.empty? %>
+  <p>Nenhuma capacitação disponível no catálogo para os requisitos a confirmar.</p>
+<% else %>
+  <% courses.each do |course| %>
+    <p><%= link_to course.title, opportunity_path(course), class: "external" %>
+      <small><%= (@analysis.results.fetch(course.id).topics & names).join(", ") %> · <%= Opportunity::COSTS.fetch(course.cost) %> · <%= Opportunity::STATES.fetch(course.availability) %></small>
+    </p>
+  <% end %>
+<% end %>

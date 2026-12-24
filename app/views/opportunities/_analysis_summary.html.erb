@@ -1,0 +1,19 @@
+<% if @analysis %>
+  <section class="card profile-body mb-4">
+    <strong><%= @analysis.candidate.label %></strong>
+    <% reports = @analysis.visible_reports %>
+    <p><%= @total %> <%= @total == 1 ? "oportunidade analisada" : "oportunidades analisadas" %> · <%= reports.count { |r| r.guidance&.prioritize? } %> para priorizar</p>
+    <% if @analysis.frequency.any? %>
+      <small>Mais solicitadas · <%= @analysis.frequency.sort_by { |_, n| -n }.first(4).map { |name, n| "#{name} (#{n})" }.join(" · ") %></small>
+    <% end %>
+    <% if reports.any? { |r| !r.learning? } %>
+      <details>
+        <summary>Capacitações recomendadas (<%= @analysis.recommendations.size %>)</summary>
+        <%= render "recommendations", courses: @analysis.recommendations, names: reports.flat_map(&:gaps).uniq %>
+      </details>
+    <% end %>
+    <small>Estimativa local pelas evidências disponíveis. Não prevê contratação nem garante elegibilidade.</small>
+  </section>
+<% else %>
+  <p>Oportunidades não analisadas. <%= @analysis_hint %> <%= link_to "Revisar perfil", profile_path, class: "external" %></p>
+<% end %>
