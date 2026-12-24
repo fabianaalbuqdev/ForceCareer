@@ -4,12 +4,13 @@ module ApplicationHelper
       root_path => ["Início", :grid],
       profile_path => ["Meu currículo", :user],
       opportunities_path => ["Resultados", :case],
-      applications_path => ["Minhas candidaturas", :send, "Aqui você poderá acompanhar suas candidaturas. Por enquanto, salve oportunidades nos favoritos em Resultados."],
+      applications_path => ["Minhas candidaturas", :send],
       settings_path => ["Configurações", :settings]
     }
   end
 
   def current_section
+    return applications_path if controller.is_a?(ApplicationsController)
     return profile_path if controller.is_a?(ProfileAreaController)
     return opportunities_path if controller.is_a?(OpportunitiesController)
     request.path.chomp("/").presence || root_path

@@ -1,4 +1,6 @@
 class Profile < ApplicationRecord
+  has_many :job_applications, dependent: :destroy
+  has_many :application_answers, dependent: :destroy
   has_many :resumes, dependent: :restrict_with_error
   has_many :experiences, dependent: :destroy
   has_many :educations, dependent: :destroy

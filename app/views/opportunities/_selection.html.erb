@@ -1,0 +1,20 @@
+<section class="card profile-body">
+  <small>Selecione nesta página por categoria usando as abas acima. Itens já registrados ficam fora da seleção.</small>
+  <div class="actions">
+    <button class="button secondary" data-action="selection#select" data-selection-kind-param="all">Selecionar disponíveis</button>
+    <button class="button secondary" data-action="selection#select" data-selection-kind-param="favorite">Favoritas</button>
+    <% if @analysis %>
+      <label>Nota mínima <input type="number" min="0" max="100" required value="70" data-selection-target="minimum"></label>
+      <button class="button secondary" data-action="selection#select" data-selection-kind-param="score">Selecionar por nota</button>
+    <% end %>
+    <button class="external" data-action="selection#select" data-selection-kind-param="clear">Limpar seleção</button>
+  </div>
+</section>
+<div class="batch-bar card" hidden data-selection-target="bar">
+  <%= form_with url: applications_path, id: "batch-form", class: "actions" do |f| %>
+    <strong aria-live="polite">Seleção · <span data-selection-target="count"></span></strong>
+    <%= f.label :resume_id, "Currículo" %>
+    <%= f.select :resume_id, resume_choices(@resumes), { selected: @chosen_resume&.id, include_blank: "Sem currículo" } %>
+    <%= f.submit "Preparar seleção", class: "button" %>
+  <% end %>
+</div>

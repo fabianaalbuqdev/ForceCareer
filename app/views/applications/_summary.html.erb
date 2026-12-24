@@ -1,0 +1,42 @@
+<% item = entry.opportunity %>
+<span class="badge"><%= queue_label(entry, state) %></span>
+<h2><%= link_to item.title, application_path(entry), class: "result-title" %></h2>
+<p><%= [item.organization.presence || "Organização não informada", Opportunity::CATEGORIES[item.category], entry.platform, JobApplication::MODES[entry.mode]].join(" · ") %></p>
+<small><%= [*result_location(item), *item.levels, Opportunity::STATES[item.availability], (Opportunity::COSTS[item.cost] if entry.education?)].compact_blank.join(" · ") %></small>
+<small><%= entry.submitted_at ? "Envio registrado" : "Atualização" %> em <%= l (entry.submitted_at || entry.updated_at).to_date %> · <%= entry.resume_version ? "Currículo v#{entry.resume_version} · #{entry.resume ? Resume::STATES[entry.resume.state] : "arquivo removido"}" : "Sem currículo" %></small>
+<% if entry.resume %>
+  <%= button_to "Baixar para conferir · #{entry.resume.document.filename}", download_profile_resume_path(entry.resume), form: { data: { turbo: false } }, class: "external" %>
+<% end %>
+<% if (report = @review.comparison(entry)) %>
+  <div class="hints">
+    <strong><%= report.learning? ? "Confira os pré-requisitos" : report.guidance.label %></strong>
+    <%= "#{report.score.value}/100" if report.score&.value %>
+    <small><%= report.guidance.reason unless report.learning? %></small>
+    <% if report.matched.any? %><small>Confirmadas · <%= report.matched.to_sentence %></small><% end %>
+    <% if report.blocked? %><strong>Há condição obrigatória não atendida.</strong><% end %>
+    <% if report.attention.any? %><small>Confira · <%= report.attention.pluck(:name).uniq.to_sentence %></small><% end %>
+  </div>
+<% else %>
+  <small>Sem análise de compatibilidade disponível.</small>
+<% end %>
+<% if state == "pending" %>
+  <p class="alert">Falta preencher · <%= @review.missing(entry).to_sentence %>. <%= link_to "Revisar perfil", profile_path, class: "external" %></p>
+<% elsif state == "unknown" %>
+  <p class="alert">Não repita o envio. Confira o resultado no portal antes de atualizar.</p>
+<% elsif entry.status == "ready" && state == "preparing" %>
+  <p>Os dados mudaram. Revise novamente.</p>
+<% end %>
+<% if entry.question.present? %>
+  <small><%= entry.required_answer? ? "Obrigatória" : "Opcional" %> · <%= entry.question %></small>
+  <% if entry.answer.present? %><textarea readonly aria-label="Resposta específica"><%= entry.answer %></textarea><button type="button" class="external" data-action="selection#copy">Copiar resposta</button><% end %>
+<% end %>
+<% if entry.next_step.present? %><p>Próxima etapa · <%= entry.next_step %></p><% end %>
+<div class="actions">
+  <% unless @entry %><%= link_to "Gerenciar", application_path(entry), class: "button secondary" %><% end %>
+  <%= link_to "Ver oportunidade", opportunity_path(item), class: "external" %>
+  <%= external_link(state == "ready" ? "Concluir no portal · #{entry.platform}" : "Consultar fonte · #{entry.platform}", entry.destination) %>
+</div>
+<% if state == "preparing" %>
+  <label><%= check_box_tag "entry[checks][#{entry.id}]", @review.digest(entry), false,
+    form: "review-form", data: { selection_target: "item", action: "selection#refresh" } %> Incluir na revisão local</label>
+<% end %>

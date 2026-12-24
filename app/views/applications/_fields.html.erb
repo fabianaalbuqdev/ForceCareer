@@ -1,0 +1,13 @@
+<details class="card profile-body">
+  <summary>Dados confirmados para copiar</summary>
+  <p>Copie apenas o que o portal solicitar. Responda pessoalmente às declarações e aos consentimentos.</p>
+  <%= link_to "Editar perfil", profile_path, class: "external" %> · <%= link_to "Editar respostas", applications_path(anchor: "answers"), class: "external" %>
+  <div class="profile-fields">
+    <% @review.fields.each do |label, value| %>
+      <div><strong><%= label %></strong>
+        <textarea aria-label="<%= label %>" readonly><%= value %></textarea>
+        <button type="button" class="external" data-action="selection#copy">Copiar</button>
+      </div>
+    <% end %>
+  </div>
+</details>

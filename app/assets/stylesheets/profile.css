@@ -94,3 +94,7 @@
 .guidance-blocked,.guidance-closed {border-color:var(--error)}
 .guidance-prioritize {border-color:#16a384}
 .guidance-check,.guidance-low {border-color:#d39b39}
+.batch-bar {position:sticky;top:8px;z-index:5;padding:1px 16px;background:var(--bg);border:1px solid var(--accent)}
+.batch-bar .actions select {width:auto;max-width:100%;min-width:0}
+.catalog .card + .card {margin-top:16px}
+.catalog [id^="group-"] {scroll-margin-top:90px}

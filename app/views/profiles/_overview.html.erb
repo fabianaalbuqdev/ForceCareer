@@ -34,7 +34,7 @@
 <% if @profile.persisted? %>
   <details>
     <summary>Excluir perfil</summary>
-    <p>Primeiro exclua os currículos. Esta ação apaga todos os registros profissionais e preferências.</p>
+    <p>Primeiro exclua os currículos. Esta ação apaga todos os registros profissionais, preferências, respostas, candidaturas e históricos de candidatura.</p>
     <%= render "profiles/delete", url: profile_path, label: "Excluir perfil e registros" %>
   </details>
 <% end %>

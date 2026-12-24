@@ -1,0 +1,8 @@
+<%= form_with url: review_applications_path, scope: :entry, id: "review-form", class: "card profile-body" do |f| %>
+  <strong>Revisão local · <span data-selection-target="count" aria-live="polite">0</span> selecionada(s)</strong>
+  <p>Marque apenas os itens que conferiu. Verifique os requisitos no portal. Só você escolhe, copia e envia os dados.</p>
+  <div class="actions">
+    <label><%= f.check_box :confirm, required: true %> Conferi os destinatários, dados e arquivos selecionados.</label>
+    <%= f.submit "Confirmar revisão", class: "button" %>
+  </div>
+<% end %>

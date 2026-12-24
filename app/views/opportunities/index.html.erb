@@ -1,4 +1,4 @@
-<div class="profile-area catalog">
+<div class="profile-area catalog" data-controller="selection">
   <div class="profile-heading flex items-center justify-between gap-3">
     <h1>Resultados</h1>
     <%= link_to "Nova busca", root_path, class: "button" %>
@@ -57,9 +57,14 @@
       <p><%= link_to "Ajustar preferências", settings_path(section: "preferences"), class: "external" %></p>
     </section>
   <% end %>
+  <%= render "selection" if @items.any? %>
   <% @items.each do |item| %>
     <article class="card profile-body result-card mb-4">
       <div class="flex flex-wrap items-center gap-2">
+        <% if !@applications[item.id] && %w[available unknown].include?(item.availability) && item.opportunity_sources.any? %>
+          <label><%= check_box_tag "ids[]", item.id, false, id: "pick_#{item.id}", form: "batch-form",
+            data: { selection_target: "item", action: "selection#refresh", saved: item.saved.to_s, score: @analysis&.results&.dig(item.id)&.score&.value } %> Selecionar</label>
+        <% end %>
         <span class="badge"><%= Opportunity::CATEGORIES[item.category] %></span>
         <% unless item.viewed_at %><span class="badge">Nova</span><% end %>
         <small><%= Opportunity::STATES[item.availability] %></small>
@@ -74,6 +79,7 @@
         <% if Opportunity::EDUCATION.key?(item.category) %> · <%= Opportunity::COSTS[item.cost] %><% end %>
       </small>
       <div class="actions">
+        <%= render "prepare", item: item, existing: @applications[item.id] %>
         <%= link_to "Ver detalhes", opportunity_path(item), class: "button secondary" %>
         <%= button_to item.saved ? "Remover dos favoritos" : "Favoritar", organize_opportunity_path(item), method: :patch,
           params: { operation: "favorite", list: 1, filters: @filters, page: @page, learning: (@learning ? 1 : 0) }, class: "button secondary" %>

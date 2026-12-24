@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_000100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_000100) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -37,6 +37,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_000100) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "application_answers", force: :cascade do |t|
+    t.integer "profile_id", null: false
+    t.string "label", null: false
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["profile_id", "label"], name: "index_application_answers_on_profile_id_and_label", unique: true
+    t.index ["profile_id"], name: "index_application_answers_on_profile_id"
+  end
+
+  create_table "application_events", force: :cascade do |t|
+    t.integer "job_application_id", null: false
+    t.string "status", null: false
+    t.string "action", null: false
+    t.string "origin", default: "user", null: false
+    t.text "note"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["job_application_id"], name: "index_application_events_on_job_application_id"
   end
 
   create_table "certifications", force: :cascade do |t|
@@ -84,6 +105,40 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_000100) do
     t.index ["profile_id"], name: "index_experiences_on_profile_id"
     t.check_constraint "NOT current OR ended_on IS NULL"
     t.check_constraint "ended_on >= started_on"
+  end
+
+  create_table "job_applications", force: :cascade do |t|
+    t.integer "profile_id", null: false
+    t.integer "opportunity_id", null: false
+    t.integer "opportunity_source_id", null: false
+    t.integer "resume_id"
+    t.integer "resume_version"
+    t.string "batch_key", null: false
+    t.string "status", default: "preparing", null: false
+    t.string "mode", default: "assisted", null: false
+    t.string "review_digest"
+    t.datetime "reviewed_at"
+    t.datetime "submitted_at"
+    t.string "question"
+    t.text "answer"
+    t.boolean "required_answer", default: false, null: false
+    t.string "recruiter"
+    t.string "next_step"
+    t.datetime "interview_at"
+    t.date "test_due_on"
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["batch_key"], name: "index_job_applications_on_batch_key"
+    t.index ["opportunity_id"], name: "index_job_applications_on_opportunity_id"
+    t.index ["opportunity_source_id"], name: "index_job_applications_on_opportunity_source_id"
+    t.index ["profile_id", "opportunity_id"], name: "index_job_applications_on_profile_id_and_opportunity_id", unique: true
+    t.index ["profile_id"], name: "index_job_applications_on_profile_id"
+    t.index ["resume_id"], name: "index_job_applications_on_resume_id"
+    t.index ["status", "updated_at"], name: "index_job_applications_on_status_and_updated_at"
+    t.check_constraint "mode IN ('manual','assisted')"
+    t.check_constraint "status IN ('preparing','ready','failed','unknown','cancelled') OR submitted_at IS NOT NULL"
+    t.check_constraint "status IN ('preparing','ready','failed','unknown','cancelled','submitted','waiting','review','test','hr','technical','final','offer','approved','rejected','closed','withdrawn','enrolled')"
   end
 
   create_table "opportunities", force: :cascade do |t|
@@ -275,9 +330,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_000100) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "application_answers", "profiles"
+  add_foreign_key "application_events", "job_applications"
   add_foreign_key "certifications", "profiles"
   add_foreign_key "educations", "profiles"
   add_foreign_key "experiences", "profiles"
+  add_foreign_key "job_applications", "opportunities"
+  add_foreign_key "job_applications", "opportunity_sources"
+  add_foreign_key "job_applications", "profiles"
+  add_foreign_key "job_applications", "resumes", on_delete: :nullify
   add_foreign_key "opportunity_sources", "opportunities"
   add_foreign_key "opportunity_sources", "sources"
   add_foreign_key "opportunity_specialties", "opportunities"

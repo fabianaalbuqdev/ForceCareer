@@ -1,0 +1,52 @@
+<div class="profile-area catalog" data-controller="selection">
+  <div class="profile-heading actions">
+    <h1>Minhas candidaturas</h1>
+    <%= link_to "Escolher oportunidades", opportunities_path, class: "button" %>
+    <% if params[:batch].present? %><%= link_to "Ver toda a fila", applications_path, class: "external" %><% end %>
+  </div>
+  <p>Preparação local e envio manual no portal. Nenhuma plataforma tem envio automático habilitado.</p>
+  <div class="actions">
+    <% @groups.each do |state, rows| %>
+      <%= link_to "#{queue_label(rows.first, state)} · #{rows.size}", "#group-#{state}", class: "badge" %>
+    <% end %>
+    <%= link_to "Respostas reutilizáveis", "#answers", class: "external" %>
+  </div>
+  <% @duplicates.each do |prior| %>
+    <%= link_to "Já registrada · #{prior.opportunity.title}", application_path(prior), class: "external" %>
+  <% end %>
+  <% @unavailable.each do |item| %>
+    <p>Indisponível · <%= link_to item.title, opportunity_path(item), class: "external" %> · <%= Opportunity::STATES[item.availability] %></p>
+  <% end %>
+  <% @failed.each do |item| %>
+    <p>Falha na preparação · <%= link_to item.title, opportunity_path(item), class: "external" %></p>
+  <% end %>
+  <% if @groups.empty? %><p>Escolha uma oportunidade nos resultados para iniciar a preparação.</p><% end %>
+  <%= render "fields" %>
+  <% @groups.each do |state, rows| %>
+    <section id="group-<%= state %>">
+      <h2 class="actions"><%= queue_label(rows.first, state) %> · <%= rows.size %></h2>
+      <% if state == "preparing" %>
+        <button class="external" data-action="selection#select" data-selection-kind-param="all">Marcar todas para revisão</button>
+        <button class="external" data-action="selection#select" data-selection-kind-param="clear">Limpar seleção</button>
+      <% end %>
+      <% rows.each do |entry| %>
+        <article class="card profile-body mb-4"><%= render "summary", entry: entry, state: state %></article>
+      <% end %>
+      <%= render "review" if state == "preparing" %>
+    </section>
+  <% end %>
+  <section class="card profile-body" id="answers">
+    <h2>Respostas reutilizáveis</h2>
+    <p>Salve só informações profissionais. Para remover uma resposta, apague o texto e confirme. Alterações exigem nova revisão.</p>
+    <% ApplicationAnswer::LABELS.each do |label| %>
+      <details><summary><%= label %> <%= "· salva" if @review.fields[label] %></summary>
+        <%= form_with url: answers_applications_path, method: :patch, scope: :entry, namespace: label.parameterize do |f| %>
+          <%= f.hidden_field :label, value: label %>
+          <%= f.text_area :body, value: @review.fields[label], maxlength: 4000, aria: { label: label } %>
+          <label><%= f.check_box :confirm, required: true %> Confirmo a alteração</label>
+          <%= f.submit "Salvar", class: "button" %>
+        <% end %>
+      </details>
+    <% end %>
+  </section>
+</div>

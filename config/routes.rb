@@ -19,7 +19,12 @@ Rails.application.routes.draw do
     end
     patch :organize, on: :member
   end
-  get "candidaturas", to: "home#preview", as: :applications
+  resources :applications, path: "candidaturas", only: %i[index show create update] do
+    collection do
+      post :review
+      patch :answers
+    end
+  end
   get "capacitacoes", to: "opportunities#index", as: :learning
   get "compatibilidade", to: redirect("/oportunidades", status: 302), as: :compatibility
   get "automatizacoes", to: redirect("/configuracoes?section=automation", status: 302), as: :automations

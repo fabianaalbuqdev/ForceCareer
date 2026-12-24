@@ -41,6 +41,9 @@ class OpportunitiesController < ApplicationController
       @items = items.includes(opportunity_sources: :source).offset(offset).limit(12)
     end
     @pagination = { filters: @filters }
+    @applications = JobApplication.where(profile_id: 1, opportunity_id: @items.map(&:id)).index_by(&:opportunity_id)
+    @resumes = Profile.local.resumes.newest.with_attached_document.to_a
+    @chosen_resume = @resumes.find { |r| r.id.to_s == session[:analysis].to_s } || @resumes.find(&:is_default?)
   end
 
   def search
@@ -83,6 +86,8 @@ class OpportunitiesController < ApplicationController
   end
 
   def show
+    @chosen_resume = Profile.local.resumes.find_by(id: session[:analysis]) || Profile.local.active_resume
+    @application = JobApplication.find_by(profile_id: 1, opportunity_id: @item.id)
     @analysis = current_analysis
     return unless @analysis
     @analysis.analyze(Opportunities::Query.new(Opportunities::Query.defaults(Profile.local)).call)
@@ -110,6 +115,9 @@ class OpportunitiesController < ApplicationController
   end
 
   def destroy
+    if JobApplication.exists?(opportunity_id: @item.id)
+      return redirect_to @item, alert: "Há um processo registrado. Arquive a oportunidade para manter o histórico."
+    end
     if @item.sources.where.not(key: "manual").exists?
       return redirect_to @item, alert: "Há outra fonte vinculada. Arquive a oportunidade para preservar a origem."
     end

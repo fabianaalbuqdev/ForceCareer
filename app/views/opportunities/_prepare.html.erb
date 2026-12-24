@@ -1,0 +1,6 @@
+<% if existing %>
+  <%= link_to "Acompanhar #{existing.kind.downcase}", application_path(existing), class: "button" %>
+<% elsif %w[available unknown].include?(item.availability) && item.opportunity_sources.any? %>
+  <%= button_to "Preparar #{Opportunity::EDUCATION.key?(item.category) ? "inscrição" : "candidatura"}", applications_path,
+    params: { ids: [item.id], resume_id: @chosen_resume&.id }, class: "button" %>
+<% end %>

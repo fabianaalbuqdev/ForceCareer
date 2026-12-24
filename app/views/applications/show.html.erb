@@ -1,0 +1,67 @@
+<div class="profile-area catalog" data-controller="selection">
+  <%= link_to "Minhas candidaturas", applications_path, class: "external" %>
+  <article class="card profile-body">
+    <h1><%= @entry.kind %> · <%= @entry.opportunity.organization %></h1>
+    <%= render "summary", entry: @entry, state: @state %>
+    <% if @entry.editable? %>
+      <%= form_with model: @entry, scope: :entry, url: application_path(@entry), method: :patch do |f| %>
+        <%= hidden_field_tag :operation, "edit" %>
+        <%= f.hidden_field :revision, value: @entry.lock_version %>
+        <div class="profile-fields">
+          <label>Currículo <%= f.select :resume_id, resume_choices(@resumes), include_blank: "Sem currículo" %></label>
+          <label>Preparação <%= f.select :mode, JobApplication::MODES.invert %></label>
+        </div>
+        <details <%= "open" if @entry.question.present? %>>
+          <summary>Pergunta específica do portal</summary>
+          <label>Pergunta profissional <%= f.text_field :question, maxlength: 250 %></label>
+          <label><%= f.check_box :required_answer %> Resposta obrigatória</label>
+          <label>Minha resposta <%= f.text_area :answer, maxlength: 4000 %></label>
+        </details>
+        <p>Alterações exigem nova revisão. Salve antes de confirmar.</p>
+        <%= f.submit "Salvar preparação", class: "button secondary" %>
+      <% end %>
+    <% end %>
+  </article>
+  <%= render "fields" if @entry.mode == "assisted" %>
+  <%= render "review" if @state == "preparing" %>
+  <section class="card profile-body">
+    <h2>Atualizar acompanhamento</h2>
+    <p>Somente registro local. Se o portal não respondeu após o envio, escolha “Resultado desconhecido”.</p>
+    <%= form_with url: application_path(@entry), method: :patch, scope: :entry, namespace: "change" do |f| %>
+      <%= hidden_field_tag :operation, "change", id: nil %>
+      <%= f.hidden_field :revision, value: @entry.lock_version %>
+      <label>Novo estado
+        <%= f.select :status, @entry.transitions(@state).map { |key| [@entry.label(key), key] }, { include_blank: "Escolha uma ação" }, required: true %>
+      </label>
+      <% if %w[ready unknown].include?(@state) %>
+        <label>Motivo ou comprovante (opcional, sem dados sensíveis)
+          <%= f.text_field :note, maxlength: 250, placeholder: "Ex.: limite de tentativas, acesso negado ou conexão interrompida" %>
+        </label>
+      <% end %>
+      <div class="actions">
+        <label><%= f.check_box :confirm, required: true %> Confirmo a alteração. Só registro envio se concluí no portal.</label>
+        <%= f.submit "Registrar alteração", class: "button" %>
+      </div>
+    <% end %>
+    <details><summary>Observações e próximas etapas</summary>
+      <%= form_with model: @entry, scope: :entry, url: application_path(@entry), method: :patch, namespace: "notes" do |f| %>
+        <%= hidden_field_tag :operation, "note", id: nil %>
+        <%= f.hidden_field :revision, value: @entry.lock_version %>
+        <div class="profile-fields">
+          <label>Contato ou recrutador <%= f.text_field :recruiter, maxlength: 250 %></label>
+          <label>Próxima etapa <%= f.text_field :next_step, maxlength: 250 %></label>
+          <label>Entrevista <%= f.datetime_local_field :interview_at %></label>
+          <label>Prazo do teste <%= f.date_field :test_due_on %></label>
+        </div>
+        <label>Adicionar observação <%= text_area_tag "entry[note]", nil, maxlength: 4000 %></label>
+        <%= f.submit "Salvar observações", class: "button secondary" %>
+      <% end %>
+    </details>
+    <h2 class="mt-4">Histórico</h2>
+    <% @entry.application_events.order(id: :desc).each do |event| %>
+      <p><%= event.action %> · <%= event.origin == "user" ? "Você" : "Sistema local" %>
+        <small><%= event.created_at.strftime("%d/%m/%Y %H:%M") %> · <%= event.note %></small>
+      </p>
+    <% end %>
+  </section>
+</div>

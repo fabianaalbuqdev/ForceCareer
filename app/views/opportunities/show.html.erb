@@ -8,6 +8,7 @@
   <p><%= @item.manual ? "Dados adicionados manualmente" : "Dados da fonte · categoria, níveis e especialidades identificados por regras" %></p>
   <p>Relação identificada · <%= @item.evidence %></p>
   <div class="actions">
+    <%= render "prepare", item: @item, existing: @application %>
     <%= button_to @item.saved ? "Remover dos favoritos" : "Favoritar", organize_opportunity_path(@item), method: :patch, params: { operation: "favorite" }, class: "button" %>
     <% if @item.viewed_at %>
       <span>Visualizada em <%= l @item.viewed_at %></span>
