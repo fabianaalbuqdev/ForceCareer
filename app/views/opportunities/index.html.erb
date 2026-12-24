@@ -29,7 +29,12 @@
   <% if @items.empty? %>
     <section class="card profile-body text-center">
       <span class="tile"><%= icon(:search) %></span>
-      <% if Opportunity.visible.exists? %>
+      <% if @without_levels.to_i.positive? %>
+        <h3>Nenhum resultado para os níveis selecionados</h3>
+        <p>Níveis escolhidos: <%= @filters["levels"].map { |level| level == "?" ? "Não informado" : level }.to_sentence %>.</p>
+        <%= link_to "Ver resultados sem filtrar por nível (#{@without_levels})", (@learning ? learning_path(filters: @filters.except("levels")) : opportunities_path(filters: @filters.except("levels"))), class: "external" %>
+        <small>Suas preferências salvas continuam iguais.</small>
+      <% elsif Opportunity.visible.exists? %>
         <h3>Nenhuma oportunidade encontrada com os filtros atuais</h3>
         <p>Há outros registros no catálogo. Suas preferências continuam salvas.</p>
         <%= link_to "Ver todas as oportunidades Salesforce", opportunities_path, class: "external" %>
@@ -44,6 +49,10 @@
       <% else %>
         <h3>Nenhuma oportunidade encontrada</h3>
       <% end %>
+      <% if @source_counts[false].to_i.positive? %>
+        <p>Fontes ativas: <%= @source_counts[true].to_i %> de <%= @source_counts.values.sum %>.
+          <%= link_to "Revisar fontes de pesquisa", settings_path(section: "sources"), class: "external" %></p>
+      <% end %>
       <p><%= link_to "Ajustar preferências", settings_path(section: "preferences"), class: "external" %></p>
     </section>
   <% end %>
@@ -56,6 +65,7 @@
       </div>
       <h2 class="mt-3"><%= link_to item.title, opportunity_path(item), class: "result-title" %></h2>
       <p><%= [item.organization, item.location, item.country, item.work_mode, item.levels.join(", ")].compact_blank.join(" · ") %></p>
+      <% if item.work_mode == "Remoto" %><small><%= item.remote_scope %></small><% end %>
       <small>
         <% if item.deadline %>Até <%= l item.deadline %>
         <% elsif item.published_on %>Publicada em <%= l item.published_on %>
@@ -66,7 +76,9 @@
         <%= link_to "Ver detalhes", opportunity_path(item), class: "button secondary" %>
         <%= button_to item.saved ? "Remover dos favoritos" : "Favoritar", organize_opportunity_path(item), method: :patch,
           params: { operation: "favorite", list: 1, filters: @filters, page: @page, learning: (@learning ? 1 : 0) }, class: "button secondary" %>
-        <%= external_link("Abrir fonte original", item.opportunity_sources.first.url) if item.opportunity_sources.any? %>
+        <% item.opportunity_sources.each do |origin| %>
+          <%= external_link("Abrir original · #{origin.source.name}", origin.url) %>
+        <% end %>
       </div>
     </article>
   <% end %>

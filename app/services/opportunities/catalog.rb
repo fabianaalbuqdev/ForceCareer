@@ -1,3 +1,5 @@
+require "digest"
+
 module Opportunities
   class Catalog
     class Conflict < StandardError; end
@@ -17,6 +19,13 @@ module Opportunities
       @data = data
     end
 
+    # Require a long matching description and exactly one candidate on another board.
+    def fingerprint
+      values = @data.values_at(:organization, :title, :location, :description)
+      return if @manual || values.any?(&:blank?) || values.last.length < 180
+      Digest::SHA256.hexdigest(values.map { |v| v.unicode_normalize(:nfkc).downcase.squish }.to_json)
+    end
+
     def save!
       canonical = Links.key(@links[:url])
       raise Conflict, "Use um link HTTPS público válido." unless canonical
@@ -31,6 +40,13 @@ module Opportunities
         OpportunitySource.find_by(source: @source, external_id: @links[:external_id])
       end
       ids = (related.pluck(:opportunity_id) + [existing&.opportunity_id]).compact.uniq
+      signature = fingerprint
+      if signature && ids.empty?
+        candidates = OpportunitySource.where(fingerprint: signature).distinct.limit(2).pluck(:opportunity_id)
+        if candidates.one? && !OpportunitySource.exists?(source: @source, opportunity_id: candidates.first)
+          ids = candidates
+        end
+      end
       raise Conflict, "Links apontam para registros diferentes." if ids.size > 1
       raise Conflict, "Este link já está no catálogo." if @manual && !@editing && ids.any?
       item = @editing || (ids.any? ? Opportunity.find(ids.first) : Opportunity.new(manual: @manual))
@@ -52,6 +68,7 @@ module Opportunities
       occurrence ||= item.opportunity_sources.build(source: @source)
       occurrence.assign_attributes(@manual ? @links : @links.compact)
       changed ||= occurrence.changed?
+      occurrence.fingerprint = signature
       occurrence.last_seen_at = Time.current
       occurrence.save!
       [item, fresh ? :added : (changed ? :updated_count : :duplicates)]

@@ -12,6 +12,17 @@
       <% OpportunitiesHelper::MANUAL.each do |name, (url, label)| %>
         <p><%= external_link(name, url) %> · <%= label %></p>
       <% end %>
+      <% OpportunitiesHelper::DIRECTORIES.each do |group, links| %>
+        <details>
+          <summary><%= group %></summary>
+          <p>Sem coleta automática. Confirme local, elegibilidade e vigência na origem. A preparação gratuita não garante gratuidade do exame.</p>
+          <div class="profile-fields">
+            <% links.each do |label, url| %>
+              <%= external_link(label, url) %>
+            <% end %>
+          </div>
+        </details>
+      <% end %>
       <%= link_to "Cadastrar por link", new_opportunity_path, class: "button secondary" %>
     </details>
     <%= render "opportunities/history" %>

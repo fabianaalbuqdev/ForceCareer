@@ -21,7 +21,7 @@
       <% { "published" => "Publicada desde", "found" => "Identificada desde", "deadline" => "Prazo até" }.each do |key, label| %>
         <label><%= label %><%= date_field_tag "filters[#{key}]", @filters[key] %></label>
       <% end %>
-      <% { "state" => ["Disponibilidade", Opportunity::STATES], "cost" => ["Custo", Opportunity::COSTS], "source" => ["Fonte", Source::NAMES] }.each do |key, (label, choices)| %>
+      <% { "state" => ["Disponibilidade", Opportunity::STATES], "cost" => ["Custo", Opportunity::COSTS], "source" => ["Fonte", Source.names] }.each do |key, (label, choices)| %>
         <label><%= label %><%= select_tag "filters[#{key}]", options_for_select(choices.invert, @filters[key]), include_blank: key == "state" ? "Todas, exceto arquivadas" : "Todas" %></label>
       <% end %>
     </div>

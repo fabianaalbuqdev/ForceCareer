@@ -105,4 +105,15 @@ class OpportunitiesTest < ActionDispatch::IntegrationTest
     assert_empty profile.reload.seniorities
     assert_equal ["ciandt"], Source.automated.where(enabled: true).pluck(:key)
   end
+
+  test "zero matches explains level filters without modifying preferences or activating boards" do
+    profile = Profile.create!(id: 1, seniorities: ["Júnior"])
+    post opportunities_path, params: { opportunity: @data.merge(category: "job", levels: ["Sênior"]) }
+    get opportunities_path(filters: { levels: ["Júnior"], category: ["job"] })
+    assert_select "h3", "Nenhum resultado para os níveis selecionados"
+    assert_select "a[href=?]", settings_path(section: "sources"), text: "Revisar fontes de pesquisa"
+    assert_select "a[href=?]", opportunities_path(filters: { category: ["job"] }), text: /sem filtrar por nível \(1\)/
+    assert_equal ["Júnior"], profile.reload.seniorities
+    assert_empty Source.automated.where(enabled: true)
+  end
 end

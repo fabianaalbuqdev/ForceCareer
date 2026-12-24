@@ -12,6 +12,62 @@ module OpportunitiesHelper
     "Salesforce Developers" => ["https://developer.salesforce.com/", "Projetos e materiais técnicos"]
   }.freeze
 
+  DIRECTORIES = {
+    "Programas, comunidades e certificações" => {
+      "Sottelli · Training Force" => "https://www.sottelli.com/training-force",
+      "TAAK · Carreiras" => "https://taak.com.br/carreiras-salesforce",
+      "TO Brasil · Programas" => "https://to-brasil.com/vagas/",
+      "Reforce · Academy" => "https://reforcetalent.com/academy",
+      "DIO · Bootcamps" => "https://www.dio.me/bootcamp",
+      "SoftServe · Salesforce Administrator" => "https://career.softserveinc.com/en-us/technology/course/salesforce-administrator",
+      "Salesforce Saturday · Referência histórica" => "https://trailhead.salesforce.com/pt-BR/trailblazer-community/groups/0F930000000fxljCAA",
+      "Grupo de Campinas" => "https://trailblazercommunitygroups.com/salesforce-developer-group-campinas-brazil/",
+      "Salesforce Developers · Eventos" => "https://developer.salesforce.com/events",
+      "Trailhead Academy" => "https://trailheadacademy.salesforce.com/",
+      "Vouchers · Critérios oficiais" => "https://help.salesforce.com/s/articleView?id=005461883&language=pt_BR&type=1",
+      "AppExchange · Diretório de parceiros" => "https://appexchange.salesforce.com/"
+    },
+    "Empresas no Brasil" => {
+      "Sottelli" => "https://jobs.quickin.io/sottelli/jobs",
+      "TAAK" => "https://taak.com.br/carreiras-salesforce",
+      "TO Brasil" => "https://to-brasil.com/oportunidades/",
+      "Everymind · Diretório de parceiros" => "https://appexchange.salesforce.com/appxListingDetail?listingId=a0N3000000E6WFLEA3",
+      "Reforce" => "https://www.reforcetalent.com.br/",
+      "FCamara" => "https://fcamara.gupy.io/",
+      "BRQ Digital Solutions" => "https://www.brq.com/carreiras",
+      "NTT DATA Brasil" => "https://careers.nttdata.com/br/pt",
+      "Deloitte Brasil" => "https://www.deloitte.com/br/pt/careers.html",
+      "Accenture Brasil" => "https://www.accenture.com/br-pt/careers/explore-careers/area-of-interest/salesforce-careers",
+      "Capgemini Brasil" => "https://careers.capgemini.com/",
+      "IBM Brasil" => "https://www.ibm.com/br-pt/careers/consulting",
+      "Globant" => "https://career.globant.com/",
+      "Compass UOL" => "https://compass.gupy.io/",
+      "Stefanini" => "https://vagasstefanini.gupy.io/",
+      "Quality Digital" => "https://qualitydigital.global/carreira/",
+      "GFT Brasil" => "https://jobs.gft.com/",
+      "Reply Brasil" => "https://jobs.quickin.io/reply/jobs",
+      "Infosys Brasil" => "https://digitalcareers.infosys.com/infosys/global-careers-portuguese",
+      "Cognizant Brasil" => "https://careers.cognizant.com/latam-pt/",
+      "Wipro Brasil" => "https://careers.wipro.com/",
+      "Tata Consultancy Services Brasil" => "https://www.tcs.com/careers/brazil"
+    },
+    "Empresas internacionais" => {
+      "EPAM" => "https://careers.epam.com/en/jobs/salesforce",
+      "Slalom" => "https://www.slalom.com/us/en/careers",
+      "Publicis Sapient" => "https://careers.publicissapient.com/",
+      "PwC" => "https://jobs-us.pwc.com/us/en/c/technology-jobs?s=1",
+      "KPMG" => "https://www.kpmguscareers.com/",
+      "EY" => "https://careers.ey.com/",
+      "SoftServe" => "https://career.softserveinc.com/en-us/technology/course/salesforce-engineer",
+      "Endava" => "https://careers.smartrecruiters.com/Endava",
+      "Persistent Systems" => "https://careers.persistent.com/",
+      "Nagarro" => "https://www.nagarro.com/en/careers",
+      "Valtech" => "https://www.valtech.com/career/jobs/",
+      "CGI" => "https://www.cgi.com/en/careers",
+      "Sopra Steria" => "https://careers.soprasteria.com/"
+    }
+  }.freeze
+
   def external_link(label, url)
     return "Link indisponível" unless Opportunities::Links.key(url)
     link_to label, url, target: "_blank", rel: "noopener noreferrer", class: "external"
@@ -28,7 +84,7 @@ module OpportunitiesHelper
       "cost" => "Custo", "published" => "Publicação desde", "found" => "Identificação desde", "deadline" => "Prazo até",
       "saved" => "Favoritas", "fresh" => "Novas", "sort" => "Ordem" }
     values = { "category" => Opportunity::CATEGORIES, "state" => Opportunity::STATES,
-      "cost" => Opportunity::COSTS, "source" => Source::NAMES, "sort" => Opportunities::Query::SORTS }
+      "cost" => Opportunity::COSTS, "source" => (@source_names ||= Source.names), "sort" => Opportunities::Query::SORTS }
     filters.map do |key, value|
       translated = Array(value).map { |v| values.dig(key, v) || { "?" => "Não informado", "1" => "Sim" }.fetch(v, v) }
       "#{labels[key]}: #{translated.join(', ')}"

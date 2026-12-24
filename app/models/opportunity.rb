@@ -38,6 +38,13 @@ class Opportunity < ApplicationRecord
     end
   end
 
+  def remote_scope
+    return "Remoto global segundo a fonte" if location.to_s.match?(/\A(worldwide|anywhere|global|mundo todo)\z/i)
+    return "Remoto no Brasil" if country == "Brasil"
+    return "Localização não informada" if country.blank? && location.blank?
+    "Confira a restrição geográfica na fonte. Elegibilidade no Brasil não confirmada."
+  end
+
   def availability
     return "archived" if archived_at
     return "closed" if closed

@@ -22,9 +22,15 @@ class OpportunitiesController < ApplicationController
     scope = @learning ? Opportunity.learning : Opportunity.all
     items = Opportunities::Query.new(@filters).call(scope)
     @total = items.count
+    if @total.zero?
+      @source_counts = Source.verified.group(:enabled).count
+      if @filters["levels"].present?
+        @without_levels = Opportunities::Query.new(@filters.except("levels")).call(scope).count
+      end
+    end
     @pages = [(@total / 12.0).ceil, 1].max
     @page = params[:page].to_i.clamp(1, @pages)
-    @items = items.includes(:opportunity_sources).offset((@page - 1) * 12).limit(12)
+    @items = items.includes(opportunity_sources: :source).offset((@page - 1) * 12).limit(12)
     @pagination = { filters: @filters }
   end
 
@@ -34,14 +40,37 @@ class OpportunitiesController < ApplicationController
       path = params[:learning] == "1" ? learning_path(filters: filters) : opportunities_path(filters: filters)
       return redirect_to path, status: :see_other
     end
-    run = Opportunities::Search.new.call(Array(params[:boards]) & Source::BOARDS.keys, filters)
+    run = Opportunities::Search.new.call(Array(params[:boards]) & Source.automated.pluck(:key), filters)
     show_results(run, filters)
   end
 
+  def register_source
+    key = params[:identifier].to_s.strip
+    source = Source.new(key: key, display_name: params[:company].to_s.squish)
+    if params[:confirmed] != "1" || Source::NAMES.keys.any? { |code| code.casecmp?(key) } || !source.valid?
+      return redirect_to settings_path(section: "sources"), alert: "Confira a empresa, o identificador único da Lever e a confirmação.", status: :see_other
+    end
+    source.verify_board!
+    redirect_to settings_path(section: "sources"), notice: "Quadro validado. Ative quando desejar.", status: :see_other
+  rescue Opportunities::Provider::Failure => error
+    redirect_to settings_path(section: "sources"), alert: error.message, status: :see_other
+  rescue ActiveRecord::RecordNotUnique, ActiveRecord::RecordInvalid
+    redirect_to settings_path(section: "sources"), alert: "Confira se o quadro já existe.", status: :see_other
+  end
+
   def toggle_source
+    if params[:activate_all] == "1"
+      Source.verified.where(enabled: false).update_all(enabled: true)
+      return redirect_to settings_path(section: "sources"), notice: "Fontes verificadas ativadas.", status: :see_other
+    end
     source = Source.automated.find_by!(key: params[:key])
+    if params[:enabled] == "1" && !source.verified_board?
+      source.verify_board!
+    end
     source.update!(enabled: params[:enabled] == "1")
     redirect_to settings_path(section: "sources"), notice: "Fonte atualizada.", status: :see_other
+  rescue Opportunities::Provider::Failure => error
+    redirect_to settings_path(section: "sources"), alert: error.message, status: :see_other
   end
 
   def show
@@ -105,8 +134,10 @@ class OpportunitiesController < ApplicationController
       return redirect_to root_path, alert: "Essa versão não está mais disponível. Escolha outra.", status: :see_other
     end
     selected = Opportunities::Query.save_choices!(profile, levels, groups)
-    if params[:activate].present? && !Source.automated.where(enabled: true).exists?
-      Source.automated.where(key: Array(params[:activate]) & Source::BOARDS.keys).update_all(enabled: true)
+    if (params[:activate].present? || params[:activate_all] == "1") && !Source.automated.where(enabled: true).exists?
+      eligible = Source.verified.pluck(:key)
+      keys = params[:activate_all] == "1" ? eligible : Array(params[:activate]) & eligible
+      Source.automated.where(key: keys).update_all(enabled: true)
     end
     keys = Source.automated.where(enabled: true).pluck(:key)
     if keys.empty?
@@ -123,6 +154,10 @@ class OpportunitiesController < ApplicationController
     when "partial" then "Busca parcial. Os resultados das fontes disponíveis foram preservados."
     when "failed" then "Nenhuma fonte pôde ser atualizada. Consulte o histórico ou tente mais tarde."
     else "Pesquisa concluída. Confira os resultados do catálogo atualizado."
+    end
+    unless run.state == "failed"
+      reports = run.source_search_runs.to_a
+      message += " Anúncios recebidos: #{reports.sum(&:received)}. Relacionados a Salesforce: #{reports.sum(&:relevant)}. Novos no catálogo: #{reports.sum(&:added)}."
     end
     redirect_to opportunities_path(filters: selected), notice: message, status: :see_other
   end

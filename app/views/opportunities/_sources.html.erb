@@ -1,14 +1,35 @@
 <details <%= "open" if params[:section] == "sources" %>>
   <summary>Fontes de oportunidades</summary>
-  <p>Ativar um quadro permite consultas sob demanda. Intervalo mínimo de um minuto por quadro. Sem busca agendada.</p>
+  <p>Consultas sob demanda. A Lever traz até 200 anúncios por empresa. Jobicy e Remotive retornam até 100 vagas remotas por consulta a Salesforce, com atrasos de 3 h e 24 h, respectivamente.</p>
+  <p>Intervalo mínimo de 1 minuto por fonte e 6 horas na Remotive. As fontes podem exigir espera adicional.</p>
+  <details>
+    <summary>Adicionar empresa da Lever</summary>
+    <p>Confira o quadro no site oficial da empresa. Em jobs.lever.co/empresa, informe apenas empresa. A validação consulta a API pública e mantém o quadro desativado.</p>
+    <%= form_with url: register_source_opportunities_path do %>
+      <div class="profile-fields">
+        <label>Empresa<%= text_field_tag :company, nil, required: true, maxlength: 80 %></label>
+        <label>Identificador Lever<%= text_field_tag :identifier, nil, required: true, maxlength: 64 %></label>
+      </div>
+      <label><%= check_box_tag :confirmed, "1", false, required: true %>Confirmei a origem oficial e a permissão para consulta.</label>
+      <div class="actions"><%= submit_tag "Validar e cadastrar", class: "button secondary", data: { turbo_submits_with: "Validando…" } %></div>
+    <% end %>
+  </details>
+  <% if @boards.any? { |board| board.verified_board? && !board.enabled? } %>
+    <div class="actions">
+      <%= button_to "Ativar todas as fontes verificadas", toggle_source_opportunities_path, method: :patch,
+        params: { activate_all: 1 }, class: "button secondary",
+        form: { data: { turbo_confirm: "Ativar todas, inclusive as que você desativou anteriormente?" } } %>
+    </div>
+  <% end %>
   <% @boards.each do |source| %>
     <div class="actions justify-between">
       <div>
-        <%= external_link(source.name, source.board_url) %> · <%= source.enabled ? "Ativa" : "Desativada" %>
+        <%= external_link(source.name, source.board_url) %> <%= "· Lever" if source.lever? %> · <%= source.enabled ? "Ativa" : "Desativada" %>
         <small>Última tentativa · <%= source.attempted_at ? l(source.attempted_at) : "Nunca" %> · Último sucesso · <%= source.succeeded_at ? l(source.succeeded_at) : "Nunca" %></small>
+        <% unless source.verified_board? %><small>Validação pendente</small><% end %>
         <% if source.error %><small><%= source.error %></small><% end %>
       </div>
-      <%= button_to source.enabled ? "Desativar" : "Ativar", toggle_source_opportunities_path, method: :patch,
+      <%= button_to source.enabled ? "Desativar" : (source.verified_board? ? "Ativar" : "Validar e ativar"), toggle_source_opportunities_path, method: :patch,
         params: { key: source.key, enabled: source.enabled ? 0 : 1 }, class: "button secondary" %>
     </div>
   <% end %>

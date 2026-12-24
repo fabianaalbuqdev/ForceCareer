@@ -15,6 +15,7 @@ Rails.application.routes.draw do
     collection do
       post :search
       patch :toggle_source
+      post :register_source
     end
     patch :organize, on: :member
   end

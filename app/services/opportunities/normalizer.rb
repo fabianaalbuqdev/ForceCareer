@@ -5,7 +5,7 @@ module Opportunities
     TERMS = (PRODUCTS + Specialty::GROUPS.values.flatten + %w[Apex LWC SOQL SOSL] +
       ["Data Cloud", "Data 360", "Salesforce Flow", "JavaScript", "REST"]).uniq.freeze
     LEVELS = { "Estágio" => /\b(intern(ship)?|estagi[aá]ri[oa]|est[aá]gio)\b/i,
-      "Trainee" => /\btrainee\b/i, "Júnior" => /\b(jr|j[uú]nior)\b/i, "Pleno" => /\b(pleno|mid.level)\b/i,
+      "Trainee" => /\b(trainee|graduate program)\b/i, "Júnior" => /\b(jr|entry[ -]level|j[uú]nior)\b/i, "Pleno" => /\b(pleno|pl(?!\/sql)|mid[ -]?level)\b/i,
       "Sênior" => /\b(sr|s[eê]nior)\b/i, "Especialista" => /\b(especialista|specialist)\b/i }.freeze
     MODES = { "remote" => "Remoto", "on-site" => "Presencial", "hybrid" => "Híbrido" }.freeze
 
@@ -23,15 +23,28 @@ module Opportunities
     end
 
     def self.tags(title, description)
-      text = "#{title}\n#{description}"
+      normalize = ->(value) { value.gsub(/\b(?:SFDC|sales[ -]force|saleforce|salesfoce|salesfroce)\b/i, "Salesforce") }
+      title = normalize.call(title).gsub(/marketing clould/i, "Marketing Cloud")
+      text = normalize.call("#{title}\n#{description}")
       terms = TERMS.select { |term| text.match?(/(?<![[:alnum:]])#{Regexp.escape(term)}(?![[:alnum:]])/i) }
       title_match = PRODUCTS.find { |term| title.match?(/\b#{Regexp.escape(term)}\b/i) }
       contextual = text.match?(/\b(?:implement\w*|configur\w*|desenvolv\w*|develop\w*|administr\w*|integra\w*|arquitet\w*|consult\w*)\s+(?:(?:de|do|no|em|com|para|on|in|the|plataforma|soluções|solutions|platform)\s+){0,4}salesforce\b/i)
       specific = terms & ["SOQL", "SOSL", "Salesforce Flow", "Lightning Web Components", "Agentforce", "MuleSoft", "Salesforce CPQ"]
-      return unless title_match || contextual || specific.any? || (terms & %w[Apex LWC]).size == 2
+      contextual ||= text.match?(/\bsalesforce\s+(?:admin\w*|develop\w*|consult\w*|architect\w*|field service|industries|platform|cpq|devops|qa|business analyst|crm analytics)\b/i)
+      contextual ||= text.match?(/\b(?:SFMC|SFDX|OmniStudio)\b/i) && terms.intersect?(%w[Salesforce Apex LWC])
+      # Product mentions in lists of tools are insufficient evidence for a generic role.
+      development = (terms & %w[Apex LWC]).size == 2 || terms.intersect?(["SOQL", "SOSL", "Lightning Web Components"])
+      repeated = text.scan(/\bsalesforce\b/i).size >= 2
+      product_work = specific.any? && text.match?(/\b(?:implement\w*|configur\w*|develop\w*|desenvolv\w*|administr\w*)\s+(?:de |do |the )?(?:mulesoft|agentforce|salesforce flow|salesforce cpq)\b/i)
+      return unless title_match || development || product_work || (contextual && (repeated || specific.any?)) ||
+        text.match?(/\b(?:desenvolv\w*|implement\w*|administr\w*|develop\w*|configur\w*)\s+(?:(?:de|do|no|em|on|the)\s+)?salesforce\b/i)
       areas = terms & Specialty::GROUPS.values.flatten
       areas << "Lightning Web Components" if terms.include?("LWC")
+      areas << "Salesforce Data" if terms.intersect?(["Data Cloud", "Data 360"])
       if terms.include?("Salesforce")
+        { "Salesforce QA" => /\bQA\b|quality assurance/i, "Salesforce DevOps" => /devops/i,
+          "Salesforce Field Service" => /field service|\bFSL\b/i, "Salesforce CPQ" => /\bCPQ\b/i,
+          "Marketing Cloud" => /\bSFMC\b/i }.each { |area, pattern| areas << area if text.match?(pattern) }
         { "Developer" => /develop|desenvolv/i, "Administrator" => /admin/i, "Architect" => /architect|arquit/i,
           "Consultant" => /consult/i, "Business Analyst" => /business analyst|analista de neg/i,
           "Integration" => /integration|integração/i }.each { |role, pattern| areas << "Salesforce #{role}" if title.match?(pattern) }
@@ -51,8 +64,13 @@ module Opportunities
       match = tags(data[:title], [data[:description], data[:requirements]].join("\n"))
       return unless match
       unless manual
-        data[:levels] = LEVELS.select { |_, pattern| data[:title].match?(pattern) }.keys
-        data[:category] = if data[:levels].include?("Estágio")
+        announced = [data[:title], clean(data.delete(:announced_level))].compact.join(" ")
+        data[:levels] = LEVELS.select { |_, pattern| announced.match?(pattern) }.keys
+        data[:category] = if data[:title].match?(/\b(banco de talentos|talent pool)\b/i)
+          "pool"
+        elsif data[:title].match?(/\A(?:salesforce )?bootcamp\b/i) && !data[:title].match?(/instrutor|trainer|mentor|instructor/i)
+          "bootcamp"
+        elsif data[:levels].include?("Estágio")
           "internship"
         elsif data[:levels].include?("Trainee")
           "trainee"
@@ -60,6 +78,7 @@ module Opportunities
           "job"
         end
         data[:work_mode] = MODES[data[:work_mode]]
+        data[:country] ||= "Brasil" if data[:location].to_s.match?(/\A(?:brasil|brazil|br)\z/i)
         data[:contract] = { "homeoffice" => nil, "internship" => "Estágio", "freelance" => "Freelancer" }.fetch(data[:contract].to_s.downcase, data[:contract])
       end
       data.merge(match)

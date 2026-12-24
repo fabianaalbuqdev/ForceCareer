@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_000100) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -133,8 +133,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_210000) do
     t.datetime "last_seen_at", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "fingerprint"
     t.index ["apply_key"], name: "index_opportunity_sources_on_apply_key"
     t.index ["canonical"], name: "index_opportunity_sources_on_canonical"
+    t.index ["fingerprint"], name: "index_opportunity_sources_on_fingerprint"
     t.index ["opportunity_id"], name: "index_opportunity_sources_on_opportunity_id"
     t.index ["source_id", "canonical"], name: "index_opportunity_sources_on_source_id_and_canonical", unique: true
     t.index ["source_id", "external_id"], name: "index_opportunity_sources_on_source_id_and_external_id", unique: true
@@ -245,6 +247,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_210000) do
     t.string "error"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "limitation"
     t.index ["search_run_id", "source_id"], name: "index_source_search_runs_on_search_run_id_and_source_id", unique: true
     t.index ["search_run_id"], name: "index_source_search_runs_on_search_run_id"
     t.index ["source_id"], name: "index_source_search_runs_on_source_id"
@@ -259,6 +262,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_210000) do
     t.string "error"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "display_name"
     t.index ["key"], name: "index_sources_on_key", unique: true
   end
 

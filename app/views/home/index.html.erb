@@ -60,10 +60,15 @@
         <fieldset class="opt-in">
           <legend>Escolha fontes para buscar novas vagas</legend>
           <div class="choices">
-            <% @boards.each do |source| %>
+            <label><%= check_box_tag :activate_all, "1" %>Ativar todas as fontes verificadas</label>
+          </div>
+          <details><summary>Escolher fontes individualmente</summary>
+          <div class="choices">
+            <% @boards.select(&:verified_board?).each do |source| %>
               <label><%= check_box_tag "activate[]", source.key, false, id: nil %><%= source.name %></label>
             <% end %>
           </div>
+          </details>
           <small>As fontes selecionadas ficam ativas. Sem seleção, a busca usa apenas o catálogo local. Capacitações são cadastradas por link.</small>
         </fieldset>
       <% end %>
